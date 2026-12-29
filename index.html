@@ -250,11 +250,26 @@ header.site{-webkit-backdrop-filter:blur(6px)}
 
 
 /* --- tap a line to hear it read aloud --- */
-.readline{cursor:pointer;border-radius:8px;transition:background .25s;-webkit-tap-highlight-color:rgba(242,184,75,.35)}
+.readline{cursor:pointer;border-radius:8px;transition:background .25s;-webkit-tap-highlight-color:rgba(242,184,75,.35);pointer-events:auto}
 .readline::before{content:"🔊 ";font-size:.82em;opacity:.5}
+h1.readline::before,h2.readline::before,h3.readline::before,h4.readline::before{font-size:.55em;vertical-align:middle;opacity:.6}
 .readline:active{background:#FFF0C9}
 .readline.speaking{background:#FFF0C9;box-shadow:0 0 0 2px var(--amber);color:#211C15}
 .rcard p.readline{pointer-events:auto}
+/* universal tap-to-read: dotted underline = tap to hear it */
+.readable{cursor:pointer;pointer-events:auto;border-radius:6px;text-decoration:underline dotted rgba(11,122,110,.55) 1.5px;text-underline-offset:4px;-webkit-tap-highlight-color:rgba(242,184,75,.35)}
+.readable:active{background:#FFF0C9}
+.readable.speaking{background:#FFF0C9;box-shadow:0 0 0 2px var(--amber);color:#211C15}
+button.speaking{outline:3px solid var(--amber);outline-offset:2px}
+.lessonhero .readable{text-decoration-color:rgba(255,255,255,.7)}
+footer .readable{text-decoration-color:rgba(127,216,196,.65)}
+.exampleline{background:#FFF4D6;border:1.5px dashed var(--amber);border-radius:12px;padding:10px 14px;font-weight:700;color:var(--ink);line-height:1.65}
+.exampleline::before{content:"🔊 ";font-size:.85em;opacity:.6}
+.exlabel{display:inline-block;background:var(--amber);color:#211C15;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:800;margin-right:6px;vertical-align:middle}
+.rcard p.exampleline{display:block;margin-top:12px}
+html.dark .readable{text-decoration-color:rgba(127,216,196,.55)}
+html.dark .exampleline{background:#2A2415;color:var(--ink)}
+@media print{.readline::before,.exampleline::before{content:""}.readable{text-decoration:none}}
 li.readline{padding:2px 6px;margin-left:-6px}
 .readhint{color:var(--mut);font-size:14.5px;margin:12px 0 0;font-weight:600}
 #readToast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:250;background:#211C15;color:#F5EAD0;border-radius:999px;padding:10px 20px;font-size:14.5px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.35);display:none;max-width:92vw;text-align:center}
@@ -410,6 +425,7 @@ body.printprep #printSheet{display:block;position:fixed;inset:0;z-index:200;back
       <h1><span data-i18n="heroH1a">বইয়ের পাতা এখন</span><br><span class="hl"><span data-i18n="heroH1b">জীবন্ত!</span><svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M3 10 Q 100 2 197 8 L195 13 Q 100 7 5 13 Z" fill="#F2B84B"/></svg></span></h1>
       <p class="lead" data-i18n="heroLead">প্রথম থেকে দশম শ্রেণির ৫১২টি অধ্যায়ের প্রতিটিতেই আছে নোট, MCQ অনুশীলনী আর ফ্রি রিসোর্সের লিংক। ঘরের শিক্ষকের মতো ধাপে ধাপে, সহজ বাংলায় — বয়স বুঝে সাজানো।</p>
       <button class="cta" data-act="go" data-a1="books"><span data-i18n="heroCta">বইয়ের তাক খুলে দেখো</span> →</button>
+      <p class="readhint" data-i18n="readHint">👆 যেকোনো লাইনে চাপ দাও — শুনে শুনে পড়ো, মনে থাকবে। টাইটেল, উদাহরণ, প্রশ্ন — সব লাইনই শুনতে পারবে। আবার চাপ দিলে থামবে।</p>
       <div class="quickwrap"><div class="qh" data-i18n="quickH">সরাসরি তোমার শ্রেণিতে যাও 👇</div><div class="quickgrid" id="quickClasses"></div></div>
       <div class="statrow" id="heroStats"></div>
     </div>
@@ -597,6 +613,7 @@ body.printprep #printSheet{display:block;position:fixed;inset:0;z-index:200;back
   <div class="pagehead"><div class="eyebrow" data-i18n="guideEyebrow">গাইড বইয়ের মতো অনুশীলনী</div>
   <h2 data-i18n="guideH">MCQ, সৃজনশীল, মডেল টেস্ট আর নোট</h2>
   <p style="color:var(--mut);font-size:17px;max-width:44em" id="guideCounts"></p>
+  <p class="readhint" data-i18n="readHint">👆 যেকোনো লাইনে চাপ দাও — শুনে শুনে পড়ো, মনে থাকবে। টাইটেল, উদাহরণ, প্রশ্ন — সব লাইনই শুনতে পারবে। আবার চাপ দিলে থামবে।</p>
   <div class="tabs" id="guideTabs"></div></div>
   <div id="guideArea"></div>
 </div></div>
@@ -858,15 +875,20 @@ body.printprep #printSheet{display:block;position:fixed;inset:0;z-index:200;back
   try{ window.speechSynthesis.speak(u); }
   catch(e){ state="idle"; clearHighlight(); curEl=null; }
  }
- function readEl(el){
+ function autoLang(text){
+  if(/[\u0980-\u09FF]/.test(text))return "bn";
+  if(/[A-Za-z]/.test(text))return "en";
+  return "bn";
+ }
+ function speakText(rawText,el,langHint){
   try{
    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
     toast("এই ব্রাউজারে পড়ে শোনানো যাচ্ছে না।"); log.push("unsupported"); return;
    }
-   if(state==="speaking"&&curEl===el){ stop("same-line"); return; }
-   var lang=el.getAttribute&&el.getAttribute("data-lang")==="en"?"en":"bn";
-   var text=clean(el.getAttribute&&el.getAttribute("data-say")||el.textContent);
+   if(state==="speaking"&&el&&curEl===el){ stop("same-line"); return; }
+   var text=clean(rawText);
    if(!text)return;
+   var lang=(langHint==="en"||langHint==="bn")?langHint:autoLang(text);
    if(state==="speaking"){ gen++; try{window.speechSynthesis.cancel();}catch(e){} }
    clearHighlight();
    curEl=el; if(el.classList)el.classList.add("speaking");
@@ -882,17 +904,73 @@ body.printprep #printSheet{display:block;position:fixed;inset:0;z-index:200;back
    speakNext(gen,lang,voice);
   }catch(e){ state="idle"; clearHighlight(); curEl=null; }
  }
+ function readEl(el){
+  if(!el)return;
+  speakText(el.getAttribute&&el.getAttribute("data-say")||el.textContent,el,
+   el.getAttribute&&el.getAttribute("data-lang"));
+ }
  window.readLineEl=readEl;
+ window.speakText=speakText;
  window.stopRead=stop;
- window.PGRead={read:readEl,stop:stop,log:log,
+ window.PGRead={read:readEl,speak:speakText,stop:stop,log:log,
   state:function(){return state;},
   speakingEl:function(){return curEl;}};
  document.addEventListener("keydown",function(e){
   var el=e.target;
-  if(el&&el.classList&&el.classList.contains("readline")&&(e.key==="Enter"||e.key===" ")){
+  if(el&&el.classList&&(el.classList.contains("readline")||el.classList.contains("readable"))&&(e.key==="Enter"||e.key===" ")){
    e.preventDefault(); readEl(el);
   }
  });
+ /* UNIVERSAL TAP-TO-READ: every piece of reading text speaks when
+    tapped (see + hear + read together helps memory). Titles get a
+    speaker mark; body lines get a dotted underline. Controls that
+    navigate/filter/answer keep their own tap; text inside a card
+    speaks, the rest of the card still opens it. A MutationObserver
+    marks text in every freshly rendered view. */
+ var READ_SEL="h1,h2,h3,h4,p,li,td,th,.eyebrow,.qh,.lbl,.cnt,.ct,.cc,.t,.tag,.badge,.num,.statrow>span,.drillq,.progresswrap,.scorebox .big,.rescard .meta,footer .bottom>span";
+ var CTRL_BTN=".cta,.backbtn,.revealbtn,.actbtn,.chipbtn,.quickbtn,.searchpill,.soundbtn,.burger,.logo,.topbtn,.palitem,.palclose,.opts button,.drillopts button,.timerbar button";
+ function readableExcluded(el){
+  try{
+   if(!el||!el.classList)return true;
+   if(el.getAttribute&&el.getAttribute("data-act"))return true;
+   if(el.closest&&el.closest(".palette,.bottomnav,header.site,.topbar,nav.main,.tabs,.palchips,.langtog,.timerbar,a[href],input,textarea,select"))return true;
+   if(el.closest&&el.closest(CTRL_BTN))return true;
+   var anc=el.parentNode;
+   while(anc&&anc!==document){
+    if(anc.getAttribute&&anc.getAttribute("data-act")==="readLine")return true;
+    anc=anc.parentNode;
+   }
+   if(el.querySelector&&el.querySelector('[data-act="readLine"]'))return true;
+   if(clean(el.textContent).length<2)return true;
+   return false;
+  }catch(e){ return true; }
+ }
+ function enhanceReadable(root){
+  try{
+   var scope=(root&&root.querySelectorAll)?root:document;
+   var els=scope.querySelectorAll(READ_SEL);
+   for(var i=0;i<els.length;i++){
+    var el=els[i];
+    if(readableExcluded(el))continue;
+    var isTitle=/^H[1-4]$/.test(el.tagName);
+    el.classList.add(isTitle?"readline":"readable");
+    el.setAttribute("data-act","readLine");
+    el.setAttribute("tabindex",isTitle?"0":"-1");
+    if(!isTitle&&el.tagName!=="LI")el.setAttribute("role","button");
+   }
+  }catch(e){}
+ }
+ window.enhanceReadable=enhanceReadable;
+ enhanceReadable(document);
+ try{
+  if(window.MutationObserver&&document.body){
+   var pending=false;
+   new MutationObserver(function(){
+    if(pending)return; pending=true;
+    setTimeout(function(){ pending=false; enhanceReadable(document); },0);
+   }).observe(document.body,{childList:true,subtree:true});
+  }
+ }catch(e){}
  window.addEventListener("pagehide",function(){ if(state==="speaking")stop("pagehide"); });
  try{ if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=function(){}; }catch(e){}
 })();
@@ -958,7 +1036,7 @@ function pgFav(c,s,i){ return pgGet("pg-favs",[]).indexOf(pgKey(c,s,i))>-1; }
     while(args.length&&args[args.length-1]===undefined)args.pop();
     /* navigating away stops any line being read aloud */
     try{
-      var NAV={go:1,openClass:1,openSubject:1,openLesson:1,openGuide:1,setGuideTab:1,renderGuide:1,closeSession:1,palGo:1,openSet:1,openModelTest:1,openBritti:1,openCq:1,openCqAll:1,openShortChapter:1,openNote:1,jumpMcq:1,setLang:1,retrySession:1,submitTest:1,startDailyMcq:1};
+      var NAV={go:1,openClass:1,openSubject:1,openLesson:1,openGuide:1,setGuideTab:1,renderGuide:1,closeSession:1,palGo:1,openSet:1,openModelTest:1,openBritti:1,openCq:1,openCqAll:1,openShortChapter:1,openNote:1,jumpMcq:1,setLang:1,retrySession:1,submitTest:1,startDailyMcq:1,setLevel:1,setResFilter:1,setVidClass:1,setVidSubj:1,setPalClass:1,setMcqClass:1,setMcqSubj:1,setCqClass:1,setCqSubj:1,setShortClass:1,setShortSubj:1,setNoteClass:1,setNoteSubj:1,drillMode:1,openPalette:1};
       if(NAV[act]&&window.stopRead&&window.PGRead&&PGRead.state()==="speaking")stopRead('nav');
     }catch(err){}
     /* UI sound for this tap; creating/resuming the AudioContext here,
@@ -1153,8 +1231,8 @@ var LESSONS={
 /* ============ I18N ============ */
 var LANG="bn";
 var I18N={
-bn:{topProp:"প্রথম থেকে দশম শ্রেণির পড়া · সম্পূর্ণ বাংলায় · বিনামূল্যে",brand:"পড়াশোনা ঘর",tagline:"খেলতে খেলতে বাংলায় শেখা",navHome:"হোম",navAbout:"আমাদের কথা",navBooks:"বই",navVideos:"পাঠের লাইব্রেরি",navContact:"সাহায্য",search:"খুঁজুন",heroEyebrow:"প্রথম থেকে দশম শ্রেণি · সম্পূর্ণ বাংলায়",heroH1a:"বইয়ের পাতা এখন",heroH1b:"জীবন্ত!",heroLead:"প্রথম থেকে দশম শ্রেণির ৫১২টি অধ্যায়ের প্রতিটিতেই আছে নোট, MCQ অনুশীলনী আর ফ্রি রিসোর্সের লিংক। ঘরের শিক্ষকের মতো ধাপে ধাপে, সহজ বাংলায় — বয়স বুঝে সাজানো।",heroCta:"বইয়ের তাক খুলে দেখো",storyEyebrow:"আমাদের গল্প",storyH:"যে জানালায় আলো জ্বলে",storyP:"রাত দশটা। পুরো গ্রাম ঘুমিয়ে গেছে, শুধু একটা জানালায় আলো। রিয়ার পাশে বসে বুঝিয়ে দেওয়ার কেউ নেই — মা কাজে, বাবা দূরে। এই ঘরটা সেই রিয়ার জন্য, আর হয়তো তোমার চেনা কারও জন্যও। বই খুললেই যেন পাশে একজন শিক্ষক বসে আছে।",storyCta:"একটা পাঠ শুরু করো",filmBadge:"পাঠ খোলো →",filmT:"পাঠটি খুলে দেখো",filmP:"সপ্তম শ্রেণির বিজ্ঞান — মানবদেহের অধ্যায় দিয়ে শুরু",countH:"গুনে দেখো, ঘরে কী কী আছে",countSub:"প্রতিটি সংখ্যাই সত্যি — এই পেজের ভেতরে যা আছে, ঠিক তাই।",howEyebrow:"কীভাবে শিখবে",howH:"তিন ধাপে পৌঁছে যাও তোমার অধ্যায়ে",s1t:"শ্রেণি বাছো",s1p:"তাকে সাজানো আছে প্রথম থেকে দশম শ্রেণি। তোমার শ্রেণির বাক্সে চাপ দাও।",s2t:"বই বাছো",s2p:"বাংলা, গণিত, বিজ্ঞান… তোমার পাঠ্যবইয়ের প্রচ্ছদ দেখে বইটি খোলো।",s3t:"অধ্যায় পড়ো, খেলো",s3p:"সূচিপত্র থেকে অধ্যায় বেছে নাও — নোট পড়ো, MCQ দাও, সংক্ষিপ্ত প্রশ্নে নিজেকে যাচাই করো।",featEyebrow:"পাঠের ভেতরে",featH:"প্রতিটি পাঠে যা যা পাবে",parEyebrow:"অভিভাবক ও শিক্ষকদের জন্য",parH:"নিশ্চিন্তে পড়তে দাও",p1b:"কোনো লগইন বা পেমেন্ট নেই",p1:"খুললেই পড়া শুরু — অ্যাকাউন্ট, কার্ড, কিছুই লাগে না।",p2b:"মোবাইলেই চলে",p2:"ছোট পর্দার কথা ভেবেই সাজানো, বড় বোতাম আর পরিষ্কার লেখা।",p3b:"সব অধ্যায়েই পড়া আছে",p3:"৫১২টি অধ্যায়ের প্রতিটিতেই নোট, MCQ অনুশীলনী ও বাইরের ফ্রি রিসোর্সের লিংক আছে — কোনো অধ্যায় খালি নেই।",booksEyebrow:"বইয়ের তাক",booksH:"তোমার শ্রেণি বেছে নাও",shelfPh:"বই বা অধ্যায় খুঁজুন…",lvlAll:"সব শ্রেণি",lvlPri:"প্রাথমিক (১–৫)",lvlSec:"মাধ্যমিক (৬–১০)",vidEyebrow:"পাঠের লাইব্রেরি",vidH:"পাঠের গ্যালারি",vidPh:"পাঠ খুঁজুন…",aboutEyebrow:"আমাদের কথা",aboutH:"কেন এই ঘরটা বানানো",aboutP1:"বাংলাদেশের অনেক শিক্ষার্থী বাড়িতে একা পড়ে — পাশে বুঝিয়ে দেওয়ার কেউ থাকে না। পড়াশোনা ঘর সেই ফাঁকটা পূরণের ছোট্ট চেষ্টা: প্রথম থেকে দশম শ্রেণির পাঠ্যবইয়ের অধ্যায়গুলো সহজ বাংলায়, ছবির কার্ড আর কুইজ দিয়ে সাজানো, যাতে বই খুললেই মনে হয় পাশে একজন শিক্ষক বসে আছে।",aboutH2:"কীভাবে সাজানো",aboutP2:"প্রতিটি শ্রেণিতে জাতীয় শিক্ষাক্রমের বিষয় অনুযায়ী বই, প্রতিটি বইয়ে অধ্যায়ের সূচি। প্রতিটি অধ্যায়েই আছে মূল পয়েন্টের নোট, MCQ অনুশীলনী, সংক্ষিপ্ত প্রশ্ন আর যাচাই করা ফ্রি রিসোর্সের লিংক; ৯০টি অধ্যায়ে এর সঙ্গে আছে চাপ দিলে খোলে এমন তথ্যের কার্ডসহ পূর্ণ পাঠ।",aboutH3:"সবার জন্য খোলা",aboutP3:"কোনো লগইন নেই, কোনো পেমেন্ট নেই। মোবাইল ফোনেই চলবে। এটি পাঠ্যবইয়ের বিকল্প নয় — বইয়ের পাশাপাশি পড়া বুঝতে সাহায্য করার সঙ্গী।",conEyebrow:"সাহায্য",conH:"কোথায় কী পাবে",conP:"বইয়ের PDF, ফ্রি কোর্স আর শেখার গাইড — সব এক জায়গায় রিসোর্স পেজে সাজানো আছে। শিক্ষক ও অভিভাবকদের পরামর্শও স্বাগতম।",conP2:"প্রতিটি অধ্যায়ের পেজেই NCTB বই, খান একাডেমি বাংলাসহ ফ্রি রিসোর্সের লিংক পাবে।",footBlurb:"প্রথম থেকে দশম শ্রেণির পড়া, সম্পূর্ণ বাংলায়, সবার জন্য বিনামূল্যে। বইয়ের পাশাপাশি বোঝার সঙ্গী।",footSite:"সাইট",footNote:"পড়াশোনা ঘর একটি স্বাধীন শিক্ষামূলক উদ্যোগ; এটি জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড (NCTB)-এর অফিসিয়াল সাইট নয়।",navRes:"রিসোর্স",navShort:"পাঠ",quickH:"সরাসরি তোমার শ্রেণিতে যাও 👇",popEyebrow:"এখনই পড়া যাবে",popH:"পূর্ণ পাঠ থেকে শুরু করো",popSub:"কার্ডে চাপ দিলেই পাঠ খুলবে। বাকি সব অধ্যায়েও নোট, MCQ আর রিসোর্স লিংক আছে — বইয়ের তাক থেকে খোলো।",seeAll:"সব পূর্ণ পাঠ দেখো",resEyebrow:"আরও রিসোর্স",resTeaserH:"বইয়ের PDF, ফ্রি কোর্স আর শেখার গাইড",rt1t:"NCTB বইয়ের PDF",rt1p:"সরকারি NCTB সাইট থেকে সব শ্রেণির বই বিনামূল্যে নামানোর পথ।",rt2t:"ফ্রি কোর্স ও ভিডিও",rt2p:"খান একাডেমি বাংলা, মুক্তপাঠসহ যাচাই করা ফ্রি শেখার জায়গা।",rt3t:"কীভাবে পড়বে",rt3p:"প্রতিদিন অল্প অল্প করে এগোনোর সহজ রুটিন ও টিপস।",resH:"বই, ফ্রি কোর্স আর শেখার গাইড",resSub:"এখানকার প্রতিটি লিংক যাচাই করা আসল সাইটে যায়। বইয়ের PDF শুধু সরকারি NCTB সাইট থেকেই নামাও — টাকা চাইলে সেটা আসল সাইট নয়।",resAll:"সব রিসোর্স",resBooks:"বইয়ের PDF",resCourses:"ফ্রি কোর্স / ভিডিও",resTeachers:"শিক্ষকদের জন্য",nctbEyebrow:"ধাপে ধাপে",nctbH:"NCTB সাইট থেকে বই নামাবে যেভাবে",helpEyebrow:"শেখার গাইড",helpH:"প্রতিদিনের পড়ার সহজ রুটিন",aboutH4:"কারা বানায়, কীভাবে বাড়ে",aboutP4:"সব শ্রেণি ও বিষয়ের প্রতিটি অধ্যায়ে নোট ও অনুশীলনী বসানো হয়েছে; পূর্ণ পাঠ আরও বাড়ানো হচ্ছে। শিক্ষক ও অভিভাবকদের পরামর্শে কোন অধ্যায় আগে দরকার, সেটা ঠিক করা হয়। ভুল চোখে পড়লে জানালে পরের হালনাগাদে ঠিক করা হবে।",conBtn:"রিসোর্স পেজে যাও",palPh:"বই, অধ্যায় বা পাঠ খুঁজুন…"},
-en:{topProp:"Classes 1–10 · Fully in Bangla · Free for everyone",brand:"Porashona Ghor",tagline:"Learn in Bangla, playfully",navHome:"Home",navAbout:"About",navBooks:"Books",navVideos:"Lesson Library",navContact:"Help",search:"Search",heroEyebrow:"Classes 1 to 10 · Fully in Bangla",heroH1a:"Textbook pages are now",heroH1b:"alive!",heroLead:"Every one of the 512 chapters from Classes 1 to 10 has notes, MCQ practice and free-resource links. Step by step in easy Bangla, like a teacher sitting beside you — arranged for your age.",heroCta:"Open the bookshelf",storyEyebrow:"Our story",storyH:"The window with the light on",storyP:"Ten at night. The whole village is asleep, except one lit window. Ria has no one beside her to explain the lesson — her mother is at work, her father far away. This home is for Ria, and perhaps for someone you know too. Open a book, and it feels like a teacher is sitting next to you.",storyCta:"Start a lesson",filmBadge:"Open lesson →",filmT:"Open this lesson",filmP:"Class 7 Science — start with the human body chapter",countH:"Count what is inside",countSub:"Every number is real — exactly what is inside this page.",howEyebrow:"How to learn",howH:"Reach your chapter in three steps",s1t:"Choose your class",s1p:"Classes 1 to 10 are arranged on the shelf. Tap your class box.",s2t:"Choose a book",s2p:"Bangla, Math, Science… open the book by its cover.",s3t:"Read and play",s3p:"Pick a chapter, read the notes, do the MCQs and check yourself with short questions.",featEyebrow:"Inside a lesson",featH:"What every lesson gives you",parEyebrow:"For parents & teachers",parH:"Let them learn, worry-free",p1b:"No login, no payment",p1:"Open and start learning — no account or card needed.",p2b:"Works on mobile",p2:"Designed for small screens, with big buttons and clear text.",p3b:"Every chapter has content",p3:"All 512 chapters have notes, MCQ practice and free public-resource links — no chapter is empty.",booksEyebrow:"Bookshelf",booksH:"Choose your class",shelfPh:"Search books or chapters…",lvlAll:"All classes",lvlPri:"Primary (1–5)",lvlSec:"Secondary (6–10)",vidEyebrow:"Lesson Library",vidH:"Lesson gallery",vidPh:"Search lessons…",aboutEyebrow:"About us",aboutH:"Why we built this home",aboutP1:"Many students in Bangladesh study alone at home, with no one to explain things. Porashona Ghor is a small attempt to fill that gap: chapters from Class 1–10 textbooks in easy Bangla, with picture cards and quizzes, so opening a book feels like a teacher is beside you.",aboutH2:"How it is arranged",aboutP2:"Every class has books by national-curriculum subjects, and every book lists its chapters. Every chapter has key-point notes, MCQ practice, short questions and verified free-resource links; 90 chapters also have full lessons with tap-to-reveal fact cards.",aboutH3:"Open to everyone",aboutP3:"No login, no payment. It runs on a mobile phone. It is not a replacement for textbooks — it is a companion that helps you understand them.",conEyebrow:"Help",conH:"Where to find what",conP:"Book PDFs, free courses and the study guide are all gathered on the resources page. Suggestions from teachers and parents are welcome too.",conP2:"Every chapter page links to free resources including NCTB books and Khan Academy Bangla.",footBlurb:"Classes 1–10 learning, fully in Bangla, free for everyone. A companion beside your textbook.",footSite:"Site",footNote:"Porashona Ghor is an independent educational initiative; it is not the official site of the National Curriculum and Textbook Board (NCTB).",navRes:"Resources",navShort:"Lessons",quickH:"Jump straight to your class 👇",popEyebrow:"Ready now",popH:"Start with a full lesson",popSub:"Tap a card to open the lesson. Every other chapter also has notes, MCQs and resource links — open them from the bookshelf.",seeAll:"See all full lessons",resEyebrow:"More resources",resTeaserH:"Book PDFs, free courses and a study guide",rt1t:"NCTB book PDFs",rt1p:"How to download every class textbook free from the official NCTB site.",rt2t:"Free courses & videos",rt2p:"Verified free places to learn, including Khan Academy Bangla and Muktopaath.",rt3t:"How to study",rt3p:"A simple daily routine and tips to move forward little by little.",resH:"Books, free courses and a study guide",resSub:"Every link here goes to a verified real site. Download book PDFs only from the official NCTB site — if a site asks for money, it is not the real one.",resAll:"All resources",resBooks:"Book PDFs",resCourses:"Free courses / videos",resTeachers:"For teachers",nctbEyebrow:"Step by step",nctbH:"How to download books from NCTB",helpEyebrow:"Study guide",helpH:"A simple daily study routine",aboutH4:"Who builds it, how it grows",aboutP4:"Notes and practice now cover every chapter of every class and subject; full lessons keep growing. Teacher and parent feedback decides which chapter comes next. Report a mistake and it will be fixed in the next update.",conBtn:"Go to resources",palPh:"Search books, chapters or lessons…"}
+bn:{topProp:"প্রথম থেকে দশম শ্রেণির পড়া · সম্পূর্ণ বাংলায় · বিনামূল্যে",brand:"পড়াশোনা ঘর",tagline:"খেলতে খেলতে বাংলায় শেখা",navHome:"হোম",navAbout:"আমাদের কথা",navBooks:"বই",navVideos:"পাঠের লাইব্রেরি",navContact:"সাহায্য",search:"খুঁজুন",heroEyebrow:"প্রথম থেকে দশম শ্রেণি · সম্পূর্ণ বাংলায়",heroH1a:"বইয়ের পাতা এখন",heroH1b:"জীবন্ত!",heroLead:"প্রথম থেকে দশম শ্রেণির ৫১২টি অধ্যায়ের প্রতিটিতেই আছে নোট, MCQ অনুশীলনী আর ফ্রি রিসোর্সের লিংক। ঘরের শিক্ষকের মতো ধাপে ধাপে, সহজ বাংলায় — বয়স বুঝে সাজানো।",heroCta:"বইয়ের তাক খুলে দেখো",readHint:"👆 যেকোনো লাইনে চাপ দাও — শুনে শুনে পড়ো, মনে থাকবে। টাইটেল, উদাহরণ, প্রশ্ন — সব লাইনই শুনতে পারবে। আবার চাপ দিলে থামবে।",storyEyebrow:"আমাদের গল্প",storyH:"যে জানালায় আলো জ্বলে",storyP:"রাত দশটা। পুরো গ্রাম ঘুমিয়ে গেছে, শুধু একটা জানালায় আলো। রিয়ার পাশে বসে বুঝিয়ে দেওয়ার কেউ নেই — মা কাজে, বাবা দূরে। এই ঘরটা সেই রিয়ার জন্য, আর হয়তো তোমার চেনা কারও জন্যও। বই খুললেই যেন পাশে একজন শিক্ষক বসে আছে।",storyCta:"একটা পাঠ শুরু করো",filmBadge:"পাঠ খোলো →",filmT:"পাঠটি খুলে দেখো",filmP:"সপ্তম শ্রেণির বিজ্ঞান — মানবদেহের অধ্যায় দিয়ে শুরু",countH:"গুনে দেখো, ঘরে কী কী আছে",countSub:"প্রতিটি সংখ্যাই সত্যি — এই পেজের ভেতরে যা আছে, ঠিক তাই।",howEyebrow:"কীভাবে শিখবে",howH:"তিন ধাপে পৌঁছে যাও তোমার অধ্যায়ে",s1t:"শ্রেণি বাছো",s1p:"তাকে সাজানো আছে প্রথম থেকে দশম শ্রেণি। তোমার শ্রেণির বাক্সে চাপ দাও।",s2t:"বই বাছো",s2p:"বাংলা, গণিত, বিজ্ঞান… তোমার পাঠ্যবইয়ের প্রচ্ছদ দেখে বইটি খোলো।",s3t:"অধ্যায় পড়ো, খেলো",s3p:"সূচিপত্র থেকে অধ্যায় বেছে নাও — নোট পড়ো, MCQ দাও, সংক্ষিপ্ত প্রশ্নে নিজেকে যাচাই করো।",featEyebrow:"পাঠের ভেতরে",featH:"প্রতিটি পাঠে যা যা পাবে",parEyebrow:"অভিভাবক ও শিক্ষকদের জন্য",parH:"নিশ্চিন্তে পড়তে দাও",p1b:"কোনো লগইন বা পেমেন্ট নেই",p1:"খুললেই পড়া শুরু — অ্যাকাউন্ট, কার্ড, কিছুই লাগে না।",p2b:"মোবাইলেই চলে",p2:"ছোট পর্দার কথা ভেবেই সাজানো, বড় বোতাম আর পরিষ্কার লেখা।",p3b:"সব অধ্যায়েই পড়া আছে",p3:"৫১২টি অধ্যায়ের প্রতিটিতেই নোট, MCQ অনুশীলনী ও বাইরের ফ্রি রিসোর্সের লিংক আছে — কোনো অধ্যায় খালি নেই।",booksEyebrow:"বইয়ের তাক",booksH:"তোমার শ্রেণি বেছে নাও",shelfPh:"বই বা অধ্যায় খুঁজুন…",lvlAll:"সব শ্রেণি",lvlPri:"প্রাথমিক (১–৫)",lvlSec:"মাধ্যমিক (৬–১০)",vidEyebrow:"পাঠের লাইব্রেরি",vidH:"পাঠের গ্যালারি",vidPh:"পাঠ খুঁজুন…",aboutEyebrow:"আমাদের কথা",aboutH:"কেন এই ঘরটা বানানো",aboutP1:"বাংলাদেশের অনেক শিক্ষার্থী বাড়িতে একা পড়ে — পাশে বুঝিয়ে দেওয়ার কেউ থাকে না। পড়াশোনা ঘর সেই ফাঁকটা পূরণের ছোট্ট চেষ্টা: প্রথম থেকে দশম শ্রেণির পাঠ্যবইয়ের অধ্যায়গুলো সহজ বাংলায়, ছবির কার্ড আর কুইজ দিয়ে সাজানো, যাতে বই খুললেই মনে হয় পাশে একজন শিক্ষক বসে আছে।",aboutH2:"কীভাবে সাজানো",aboutP2:"প্রতিটি শ্রেণিতে জাতীয় শিক্ষাক্রমের বিষয় অনুযায়ী বই, প্রতিটি বইয়ে অধ্যায়ের সূচি। প্রতিটি অধ্যায়েই আছে মূল পয়েন্টের নোট, MCQ অনুশীলনী, সংক্ষিপ্ত প্রশ্ন আর যাচাই করা ফ্রি রিসোর্সের লিংক; ৯০টি অধ্যায়ে এর সঙ্গে আছে চাপ দিলে খোলে এমন তথ্যের কার্ডসহ পূর্ণ পাঠ।",aboutH3:"সবার জন্য খোলা",aboutP3:"কোনো লগইন নেই, কোনো পেমেন্ট নেই। মোবাইল ফোনেই চলবে। এটি পাঠ্যবইয়ের বিকল্প নয় — বইয়ের পাশাপাশি পড়া বুঝতে সাহায্য করার সঙ্গী।",conEyebrow:"সাহায্য",conH:"কোথায় কী পাবে",conP:"বইয়ের PDF, ফ্রি কোর্স আর শেখার গাইড — সব এক জায়গায় রিসোর্স পেজে সাজানো আছে। শিক্ষক ও অভিভাবকদের পরামর্শও স্বাগতম।",conP2:"প্রতিটি অধ্যায়ের পেজেই NCTB বই, খান একাডেমি বাংলাসহ ফ্রি রিসোর্সের লিংক পাবে।",footBlurb:"প্রথম থেকে দশম শ্রেণির পড়া, সম্পূর্ণ বাংলায়, সবার জন্য বিনামূল্যে। বইয়ের পাশাপাশি বোঝার সঙ্গী।",footSite:"সাইট",footNote:"পড়াশোনা ঘর একটি স্বাধীন শিক্ষামূলক উদ্যোগ; এটি জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড (NCTB)-এর অফিসিয়াল সাইট নয়।",navRes:"রিসোর্স",navShort:"পাঠ",quickH:"সরাসরি তোমার শ্রেণিতে যাও 👇",popEyebrow:"এখনই পড়া যাবে",popH:"পূর্ণ পাঠ থেকে শুরু করো",popSub:"কার্ডে চাপ দিলেই পাঠ খুলবে। বাকি সব অধ্যায়েও নোট, MCQ আর রিসোর্স লিংক আছে — বইয়ের তাক থেকে খোলো।",seeAll:"সব পূর্ণ পাঠ দেখো",resEyebrow:"আরও রিসোর্স",resTeaserH:"বইয়ের PDF, ফ্রি কোর্স আর শেখার গাইড",rt1t:"NCTB বইয়ের PDF",rt1p:"সরকারি NCTB সাইট থেকে সব শ্রেণির বই বিনামূল্যে নামানোর পথ।",rt2t:"ফ্রি কোর্স ও ভিডিও",rt2p:"খান একাডেমি বাংলা, মুক্তপাঠসহ যাচাই করা ফ্রি শেখার জায়গা।",rt3t:"কীভাবে পড়বে",rt3p:"প্রতিদিন অল্প অল্প করে এগোনোর সহজ রুটিন ও টিপস।",resH:"বই, ফ্রি কোর্স আর শেখার গাইড",resSub:"এখানকার প্রতিটি লিংক যাচাই করা আসল সাইটে যায়। বইয়ের PDF শুধু সরকারি NCTB সাইট থেকেই নামাও — টাকা চাইলে সেটা আসল সাইট নয়।",resAll:"সব রিসোর্স",resBooks:"বইয়ের PDF",resCourses:"ফ্রি কোর্স / ভিডিও",resTeachers:"শিক্ষকদের জন্য",nctbEyebrow:"ধাপে ধাপে",nctbH:"NCTB সাইট থেকে বই নামাবে যেভাবে",helpEyebrow:"শেখার গাইড",helpH:"প্রতিদিনের পড়ার সহজ রুটিন",aboutH4:"কারা বানায়, কীভাবে বাড়ে",aboutP4:"সব শ্রেণি ও বিষয়ের প্রতিটি অধ্যায়ে নোট ও অনুশীলনী বসানো হয়েছে; পূর্ণ পাঠ আরও বাড়ানো হচ্ছে। শিক্ষক ও অভিভাবকদের পরামর্শে কোন অধ্যায় আগে দরকার, সেটা ঠিক করা হয়। ভুল চোখে পড়লে জানালে পরের হালনাগাদে ঠিক করা হবে।",conBtn:"রিসোর্স পেজে যাও",palPh:"বই, অধ্যায় বা পাঠ খুঁজুন…"},
+en:{topProp:"Classes 1–10 · Fully in Bangla · Free for everyone",brand:"Porashona Ghor",tagline:"Learn in Bangla, playfully",navHome:"Home",navAbout:"About",navBooks:"Books",navVideos:"Lesson Library",navContact:"Help",search:"Search",heroEyebrow:"Classes 1 to 10 · Fully in Bangla",heroH1a:"Textbook pages are now",heroH1b:"alive!",heroLead:"Every one of the 512 chapters from Classes 1 to 10 has notes, MCQ practice and free-resource links. Step by step in easy Bangla, like a teacher sitting beside you — arranged for your age.",heroCta:"Open the bookshelf",readHint:"👆 Tap any line — listen and read together, and you will remember. Titles, examples, questions: every line can be heard. Tap again to stop.",storyEyebrow:"Our story",storyH:"The window with the light on",storyP:"Ten at night. The whole village is asleep, except one lit window. Ria has no one beside her to explain the lesson — her mother is at work, her father far away. This home is for Ria, and perhaps for someone you know too. Open a book, and it feels like a teacher is sitting next to you.",storyCta:"Start a lesson",filmBadge:"Open lesson →",filmT:"Open this lesson",filmP:"Class 7 Science — start with the human body chapter",countH:"Count what is inside",countSub:"Every number is real — exactly what is inside this page.",howEyebrow:"How to learn",howH:"Reach your chapter in three steps",s1t:"Choose your class",s1p:"Classes 1 to 10 are arranged on the shelf. Tap your class box.",s2t:"Choose a book",s2p:"Bangla, Math, Science… open the book by its cover.",s3t:"Read and play",s3p:"Pick a chapter, read the notes, do the MCQs and check yourself with short questions.",featEyebrow:"Inside a lesson",featH:"What every lesson gives you",parEyebrow:"For parents & teachers",parH:"Let them learn, worry-free",p1b:"No login, no payment",p1:"Open and start learning — no account or card needed.",p2b:"Works on mobile",p2:"Designed for small screens, with big buttons and clear text.",p3b:"Every chapter has content",p3:"All 512 chapters have notes, MCQ practice and free public-resource links — no chapter is empty.",booksEyebrow:"Bookshelf",booksH:"Choose your class",shelfPh:"Search books or chapters…",lvlAll:"All classes",lvlPri:"Primary (1–5)",lvlSec:"Secondary (6–10)",vidEyebrow:"Lesson Library",vidH:"Lesson gallery",vidPh:"Search lessons…",aboutEyebrow:"About us",aboutH:"Why we built this home",aboutP1:"Many students in Bangladesh study alone at home, with no one to explain things. Porashona Ghor is a small attempt to fill that gap: chapters from Class 1–10 textbooks in easy Bangla, with picture cards and quizzes, so opening a book feels like a teacher is beside you.",aboutH2:"How it is arranged",aboutP2:"Every class has books by national-curriculum subjects, and every book lists its chapters. Every chapter has key-point notes, MCQ practice, short questions and verified free-resource links; 90 chapters also have full lessons with tap-to-reveal fact cards.",aboutH3:"Open to everyone",aboutP3:"No login, no payment. It runs on a mobile phone. It is not a replacement for textbooks — it is a companion that helps you understand them.",conEyebrow:"Help",conH:"Where to find what",conP:"Book PDFs, free courses and the study guide are all gathered on the resources page. Suggestions from teachers and parents are welcome too.",conP2:"Every chapter page links to free resources including NCTB books and Khan Academy Bangla.",footBlurb:"Classes 1–10 learning, fully in Bangla, free for everyone. A companion beside your textbook.",footSite:"Site",footNote:"Porashona Ghor is an independent educational initiative; it is not the official site of the National Curriculum and Textbook Board (NCTB).",navRes:"Resources",navShort:"Lessons",quickH:"Jump straight to your class 👇",popEyebrow:"Ready now",popH:"Start with a full lesson",popSub:"Tap a card to open the lesson. Every other chapter also has notes, MCQs and resource links — open them from the bookshelf.",seeAll:"See all full lessons",resEyebrow:"More resources",resTeaserH:"Book PDFs, free courses and a study guide",rt1t:"NCTB book PDFs",rt1p:"How to download every class textbook free from the official NCTB site.",rt2t:"Free courses & videos",rt2p:"Verified free places to learn, including Khan Academy Bangla and Muktopaath.",rt3t:"How to study",rt3p:"A simple daily routine and tips to move forward little by little.",resH:"Books, free courses and a study guide",resSub:"Every link here goes to a verified real site. Download book PDFs only from the official NCTB site — if a site asks for money, it is not the real one.",resAll:"All resources",resBooks:"Book PDFs",resCourses:"Free courses / videos",resTeachers:"For teachers",nctbEyebrow:"Step by step",nctbH:"How to download books from NCTB",helpEyebrow:"Study guide",helpH:"A simple daily study routine",aboutH4:"Who builds it, how it grows",aboutP4:"Notes and practice now cover every chapter of every class and subject; full lessons keep growing. Teacher and parent feedback decides which chapter comes next. Report a mistake and it will be fixed in the next update.",conBtn:"Go to resources",palPh:"Search books, chapters or lessons…"}
 };
 var FEATURES=[
 ["🃏","#FFE3EC","ছবির কার্ড","Tap-to-reveal cards","চাপ দিলেই খোলে তথ্যের কার্ড — নিজে নিজে আবিষ্কারের আনন্দ।","Fact cards that open with a tap — the joy of discovering by yourself."],
@@ -1169,6 +1247,49 @@ function t(k){return I18N[LANG][k]||k}
 function classLabel(c){return LANG==="bn"?("শ্রেণি "+num(c)):("Class "+c)}
 function subjName(s){return LANG==="bn"?SUBJECTS[s].bn:SUBJECTS[s].en}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function escAttr(s){return esc(s).replace(/"/g,"&quot;")}
+/* concrete example lines: sentence patterns shown with a real example,
+   using the actual class of the book being read */
+var CLASS_ORDINAL_BN=["","প্রথম","দ্বিতীয়","তৃতীয়","চতুর্থ","পঞ্চম","ষষ্ঠ","সপ্তম","অষ্টম","নবম","দশম"];
+var CLASS_ORDINAL_EN=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"];
+function classSentenceBn(c){return "আমি "+CLASS_ORDINAL_BN[c]+" শ্রেণিতে পড়ি।"}
+function classSentenceEn(c){return "I read in Class "+CLASS_ORDINAL_EN[c]+"."}
+function exampleHtml(say,lang){
+ return '<p class="exampleline readline" data-act="readLine" tabindex="0" role="button" data-say="'+escAttr(say)+'"'+(lang?' data-lang="'+lang+'"':'')+'><span class="exlabel">'+(LANG==="bn"?"উদাহরণ":"Example")+"</span>"+esc(say)+"</p>";
+}
+function cardExample(c,s,card){
+ var title=card[1],text=card[2];
+ if(title==="আমার নাম")return exampleHtml("আমার নাম Ali।");
+ if(title==="আমার শ্রেণি")return exampleHtml(classSentenceBn(c));
+ if(title==="আমার স্কুল")return exampleHtml("আমার স্কুলের নাম শাপলা "+(c<=5?"প্রাথমিক":"উচ্চ")+" বিদ্যালয়।");
+ if(title==="শুভেচ্ছা")return exampleHtml("আসসালামু আলাইকুম। কেমন আছো?");
+ if(title==="প্রশ্ন বাক্য")return exampleHtml("তুমি কোন শ্রেণিতে পড়ো? "+classSentenceBn(c));
+ if(title==="দাঁড়ি")return exampleHtml(classSentenceBn(c));
+ if(title==="আমি বই পড়ি")return exampleHtml("আমি "+CLASS_ORDINAL_BN[c]+" শ্রেণির বই পড়ি।");
+ if(title==="I am …"||title==="I am ...")return exampleHtml("I am Ali. "+classSentenceEn(c),"en");
+ if(title==="My school")return exampleHtml(classSentenceEn(c)+" My school is near my home.","en");
+ if(title==="Hello!")return exampleHtml("Hello! My name is Ali.","en");
+ if(title==="Good morning")return exampleHtml("Good morning, teacher!","en");
+ if(title==="Good night")return exampleHtml("Good night, mother!","en");
+ if(title==="Thank you")return exampleHtml("Thank you very much!","en");
+ if(/শ্রেণিতে পড়ি/.test(text))return exampleHtml(classSentenceBn(c));
+ if(/read in Class/.test(text))return exampleHtml(classSentenceEn(c),"en");
+ if(/আমার নাম …|নিজের নাম/.test(text))return exampleHtml("আমার নাম Ali।");
+ return "";
+}
+function chapterExamples(c,s,i){
+ var title=chaptersOf(c,s)[i]||"",pts=[];
+ try{pts=topicPoints(c,s,i)}catch(e){}
+ var all=title+" "+pts.join(" ");
+ if(/আমার পরিচয়|আত্মপরিচয়|নিজের নাম|নাম, বয়স, শ্রেণি|পরিচয় দেওয়ার/.test(all))
+  return exampleHtml("আমার নাম Ali।")+exampleHtml(classSentenceBn(c))+
+   exampleHtml("আমার স্কুলের নাম শাপলা "+(c<=5?"প্রাথমিক":"উচ্চ")+" বিদ্যালয়।");
+ if(s==="english"&&/Myself|Introduce yourself|name, class and school/.test(all))
+  return exampleHtml("My name is Ali.","en")+exampleHtml(classSentenceEn(c),"en");
+ if(s==="english"&&i===0&&/Greetings|Hello/.test(all))
+  return exampleHtml("Hello! My name is Ali.","en")+exampleHtml("Good morning, teacher!","en");
+ return "";
+}
 /* counts */
 var TOTAL_BOOKS=0,TOTAL_CHAPTERS=0;
 for(var c=1;c<=10;c++){TOTAL_BOOKS+=CLASS_SUBJECTS[c].length;CLASS_SUBJECTS[c].forEach(function(s){TOTAL_CHAPTERS+=chaptersOf(c,s).length})}
@@ -1295,10 +1416,10 @@ function renderLesson(c,s,i){
   return;
  }
  var cards=L.cards.map(function(card,idx){
-  return '<button class="rcard" data-act="revealCard"><div class="ic">'+card[0]+'</div><h3>'+esc(card[1])+'</h3><p class="readline" data-act="readLine" tabindex="0" role="button">'+esc(card[2])+'</p><span class="tap">'+(LANG==="bn"?"চাপ দিয়ে খোলো 👆":"Tap to reveal 👆")+"</span></button>"}).join("");
+  return '<button class="rcard" data-act="revealCard"><div class="ic">'+card[0]+'</div><h3 class="readline" data-act="readLine" tabindex="0">'+esc(card[1])+'</h3><p class="readline" data-act="readLine" tabindex="0" role="button">'+esc(card[2])+"</p>"+cardExample(c,s,card)+'<span class="tap">'+(LANG==="bn"?"চাপ দিয়ে খোলো 👆":"Tap to reveal 👆")+"</span></button>"}).join("");
  var quiz=L.quiz.map(function(q,qi){
   return '<div class="q"><p class="qt">'+num(qi+1)+'. <span class="readline" data-act="readLine" tabindex="0" role="button">'+esc(q[0])+'</span></p><div class="opts">'+q[1].map(function(o,oi){
-   return '<button data-act="answer" data-a1="'+qi+'" data-a2="'+oi+'" data-a3="'+q[2]+'">'+esc(o)+"</button>"}).join("")+'</div><p class="fb" id="fb'+qi+'"></p></div>'}).join("");
+   return '<button data-act="answer" data-a1="'+qi+'" data-a2="'+oi+'" data-a3="'+q[2]+'">'+esc(o)+"</button>"}).join("")+'</div><p class="fb readable" data-act="readLine" tabindex="-1" role="button" id="fb'+qi+'"></p></div>'}).join("");
  document.getElementById("lessonArea").innerHTML=head+
   '<div class="progresswrap"><b>'+(LANG==="bn"?"তোমার অগ্রগতি":"Your progress")+'</b> — <span id="progText">'+num(0)+"/"+num(L.cards.length)+" "+(LANG==="bn"?"টি কার্ড খোলা হয়েছে":"cards revealed")+'</span><div class="pbar"><i id="progBar"></i></div></div>'+
   '<h3 class="serif" style="font-size:25px;margin-bottom:16px">'+(LANG==="bn"?"কার্ড উল্টে শেখো":"Flip the cards to learn")+'</h3><div class="cards">'+cards+"</div>"+
@@ -1317,7 +1438,7 @@ function revealCard(el){
 }
 function answer(btn,qi,oi,correct){
  var box=btn.parentElement,fb=document.getElementById("fb"+qi);
- if(window._quiz.done[qi])return;
+ if(window._quiz.done[qi]){ if(window.speakText)speakText(btn.textContent,btn); return; }
  if(oi===correct){
   btn.classList.add("right");window._quiz.done[qi]=true;window._quiz.right++;
   playSound("correct");
@@ -1328,6 +1449,7 @@ function answer(btn,qi,oi,correct){
   playSound("wrong");
   fb.textContent=(LANG==="bn"?"💡 ইঙ্গিত: ":"💡 Hint: ")+window._quiz.hints[qi];fb.classList.add("show");
  }
+ if(window.speakText)speakText(btn.textContent,btn);
  var doneCount=Object.keys(window._quiz.done).length;
  if(doneCount===window._quiz.total){
   setTimeout(function(){playSound("complete");confettiBurst();},500);
@@ -1816,7 +1938,7 @@ function renderSession(){
   var opts=q[1].map(function(o,oi){
    return '<button id="opt-'+qi+"-"+oi+'" data-act="pickAnswer" data-a1="'+qi+'" data-a2="'+oi+'">'+esc(o)+"</button>";
   }).join("");
-  return '<div class="qbox" id="qbox-'+qi+'"><p class="qt">'+num(qi+1)+'. <span class="readline" data-act="readLine" tabindex="0" role="button">'+esc(q[0])+'</span></p><div class="opts">'+opts+'</div><div class="explain" id="expl-'+qi+'"></div></div>';
+  return '<div class="qbox" id="qbox-'+qi+'"><p class="qt">'+num(qi+1)+'. <span class="readline" data-act="readLine" tabindex="0" role="button">'+esc(q[0])+'</span></p><div class="opts">'+opts+'</div><div class="explain readable" data-act="readLine" tabindex="-1" role="button" id="expl-'+qi+'"></div></div>';
  }).join("");
  h+='<div id="scoreArea"></div>'+s.extraHtml;
  document.getElementById("guideArea").innerHTML=h;
@@ -1836,8 +1958,8 @@ function paintQuestion(qi){
  });
  var ex=document.getElementById("expl-"+qi);
  if(ex){
-  if(reveal){ex.className="explain show";ex.innerHTML=(a===q[2]?"✅ <b>"+L("সঠিক!","Correct!")+"</b> ":"❌ <b>"+L("সঠিক উত্তর: ","Correct answer: ")+esc(q[1][q[2]])+"</b> ")+esc(q[3]||"")}
-  else{ex.className="explain";ex.innerHTML=""}
+  if(reveal){ex.className="explain show readable";ex.innerHTML=(a===q[2]?"✅ <b>"+L("সঠিক!","Correct!")+"</b> ":"❌ <b>"+L("সঠিক উত্তর: ","Correct answer: ")+esc(q[1][q[2]])+"</b> ")+esc(q[3]||"")}
+  else{ex.className="explain readable";ex.innerHTML=""}
  }
 }
 function updateProgress(){
@@ -1856,13 +1978,18 @@ function paintScore(){
  area.innerHTML='<div class="scorebox"><div class="big">'+num(sc)+" / "+num(s.qs.length)+"</div><p>"+num(pct)+"% · "+msg+"<br>"+L("এই সেটে তোমার সেরা স্কোর: ","Your best score on this set: ")+num(prevBest)+'%</p><button class="cta" data-act="retrySession">↻ '+L("আবার চেষ্টা করো","Try again")+"</button></div>";
 }
 function pickAnswer(qi,oi){
- var s=session;if(!s||s.submitted)return;
- if(s.mode==="practice"&&s.answers[qi]>-1)return;
+ var s=session;if(!s)return;
+ var btn=document.getElementById("opt-"+qi+"-"+oi);
+ if(s.submitted||(s.mode==="practice"&&s.answers[qi]>-1)){
+  if(btn&&window.speakText)speakText(s.qs[qi][1][oi],btn);
+  return;
+ }
  s.answers[qi]=oi;paintQuestion(qi);updateProgress();paintScore();
  if(s.mode==="practice"){
   playSound(oi===s.qs[qi][2]?"correct":"wrong");
   if(answeredCount()===s.qs.length)setTimeout(function(){playSound("complete");confettiBurst();},550);
  }else playSound("select");
+ if(btn&&window.speakText)speakText(s.qs[qi][1][oi],btn);
 }
 function submitTest(){
  var s=session;if(!s||s.submitted)return;
@@ -1900,7 +2027,7 @@ function openCq(idx){
  h+='<div class="notebox"><span class="tag" style="background:#DFF3EC;color:var(--teal-d);font-weight:700;border-radius:999px;padding:3px 12px">'+classLabel(x[0])+" · "+subjName(x[1])+'</span><h3 class="serif" style="font-size:26px;margin:12px 0 4px">'+esc(chaptersOf(x[0],x[1])[x[2]])+"</h3>";
  h+='<div class="stimulus readline" data-act="readLine" tabindex="0" role="button">'+esc(x[3])+"</div>";
  h+='<ol class="cqparts">'+x[4].map(function(p,i){return "<li class='readline' data-act='readLine' tabindex='0' role='button'><b>"+"কখগঘ"[i]+".</b> "+esc(p)+' <span style="color:var(--mut)">('+num(marks[i])+")</span></li>"}).join("")+"</ol>";
- h+='<p style="margin-top:18px"><button class="revealbtn" data-act="toggleCqOutline">'+L("মডেল উত্তর রূপরেখা দেখো / লুকাও","Show / hide model answer outline")+'</button></p><div class="outlinebox" id="cqOutline">'+esc(x[5])+"</div></div>";
+ h+='<p style="margin-top:18px"><button class="revealbtn" data-act="toggleCqOutline">'+L("মডেল উত্তর রূপরেখা দেখো / লুকাও","Show / hide model answer outline")+'</button></p><div class="outlinebox readable" data-act="readLine" tabindex="-1" role="button" id="cqOutline">'+esc(x[5])+"</div></div>";
  document.getElementById("guideArea").innerHTML=h;try{window.scrollTo(0,0)}catch(e){}
 }
 /* --- short questions --- */
@@ -2018,6 +2145,7 @@ function renderCounts(){
 }
 /* --- nav / language integration --- */
 function go(view){
+ try{ if(window.stopRead&&window.PGRead&&PGRead.state()==="speaking")stopRead("nav"); }catch(e){}
  if(view!=="guide")stopTimer();
  if(view==="home")renderMyArea();
  if(view==="fun")renderFun();
@@ -2544,19 +2672,19 @@ function renderLesson(c,s,i){
  var title=chaptersOf(c,s)[i],les=LESSONS[c+"|"+s+"|"+i],col=SUBJECTS[s].color;
  var pts=topicPoints(c,s,i),mcqs=chapterMcqs(c,s,i),shorts=chapterShorts(c,s,i),cq=chapterCq(c,s,i);
  var html='<button class="backbtn" data-act="openSubject" data-a1="'+c+'" data-a2="'+s+'">← '+subjName(s)+'</button>'+
-  '<div class="crumb"><button data-act="openClass" data-a1="'+c+'">'+classLabel(c)+'</button> › <button data-act="openSubject" data-a1="'+c+'" data-a2="'+s+'">'+subjName(s)+"</button> › "+esc(title)+"</div>"+
-  '<div class="lessonhero" style="background:linear-gradient(140deg,'+col+","+col+'B8)"><div style="font-size:15px;font-weight:700;opacity:.92">'+classLabel(c)+" · "+subjName(s)+" · "+L("অধ্যায়","Chapter")+" "+num(i+1)+" · "+chapterBadge(c,s,i)+'</div><h2>'+esc(title)+"</h2><p class='readline' data-act='readLine' tabindex='0' role='button'>"+esc(chapterSummary(c,s,i))+"</p></div>"+
+  '<div class="crumb"><button data-act="openClass" data-a1="'+c+'">'+classLabel(c)+'</button> › <button data-act="openSubject" data-a1="'+c+'" data-a2="'+s+'">'+subjName(s)+'</button> › <span class="readable" data-act="readLine" tabindex="-1" role="button">'+esc(title)+'</span></div>'+
+  '<div class="lessonhero" style="background:linear-gradient(140deg,'+col+","+col+'B8)"><div class="readable" data-act="readLine" tabindex="-1" role="button" style="font-size:15px;font-weight:700;opacity:.92">'+classLabel(c)+" · "+subjName(s)+" · "+L("অধ্যায়","Chapter")+" "+num(i+1)+" · "+chapterBadge(c,s,i)+'</div><h2>'+esc(title)+"</h2><p class='readline' data-act='readLine' tabindex='0' role='button'>"+esc(chapterSummary(c,s,i))+"</p></div>"+
   '<div class="lessonacts"><button class="actbtn'+(pgDone(c,s,i)?" done":"")+'" id="doneBtn" data-act="toggleDone" data-a1="'+c+'" data-a2="'+s+'" data-a3="'+i+'">'+(pgDone(c,s,i)?"✅ "+L("সম্পন্ন হয়েছে","Completed"):"☐ "+L("পড়া শেষ — সম্পন্ন করো","Mark as complete"))+'</button>'+
   '<button class="actbtn'+(pgFav(c,s,i)?" faved":"")+'" id="favBtn" data-act="toggleFav" data-a1="'+c+'" data-a2="'+s+'" data-a3="'+i+'">'+(pgFav(c,s,i)?"⭐ "+L("প্রিয়তে আছে","Favourited"):"☆ "+L("প্রিয়তে রাখো","Add to favourites"))+'</button></div>'+
-  '<p class="readhint">🔊 '+L("যেকোনো লাইনে চাপ দিলেই সেই লাইনটা পড়ে শোনাবে। আবার চাপ দিলে থামবে।","Tap any line to hear it read aloud. Tap again to stop.")+'</p>';
+  '<p class="readhint">👆 '+L("লাইনে চাপ দাও — শুনে শুনে পড়ো, মনে থাকবে। টাইটেল, উদাহরণ, প্রশ্ন, অপশন — সব লাইনই শুনতে পারবে। আবার চাপ দিলে থামবে।","Tap a line — listen and read together, and you will remember. Titles, examples, questions and options can all be heard. Tap again to stop.")+'</p>';
  if(les){
   var cards=les.cards.map(function(card){
-   return '<button class="rcard" data-act="revealCard"><div class="ic">'+card[0]+'</div><h3>'+esc(card[1])+'</h3><p class="readline" data-act="readLine" tabindex="0" role="button">'+esc(card[2])+'</p><span class="tap">'+L("চাপ দিয়ে খোলো 👆","Tap to reveal 👆")+"</span></button>"}).join("");
+   return '<button class="rcard" data-act="revealCard"><div class="ic">'+card[0]+'</div><h3 class="readline" data-act="readLine" tabindex="0">'+esc(card[1])+'</h3><p class="readline" data-act="readLine" tabindex="0" role="button">'+esc(card[2])+"</p>"+cardExample(c,s,card)+'<span class="tap">'+L("চাপ দিয়ে খোলো 👆","Tap to reveal 👆")+"</span></button>"}).join("");
   html+='<div class="progresswrap"><b>'+L("তোমার অগ্রগতি","Your progress")+'</b> — <span id="progText">'+num(0)+"/"+num(les.cards.length)+" "+L("টি কার্ড খোলা হয়েছে","cards revealed")+'</span><div class="pbar"><i id="progBar"></i></div></div>'+
    '<h3 class="serif" style="font-size:25px;margin-bottom:16px">'+L("কার্ড উল্টে শেখো","Flip the cards to learn")+'</h3><div class="cards">'+cards+"</div>";
   window._cardsTotal=les.cards.length;
  }
- html+='<div class="notebox" style="margin-bottom:26px"><h3 class="serif" style="font-size:25px;margin-bottom:10px">📝 '+L("অধ্যায়ের নোট — মূল পয়েন্ট","Chapter notes — key points")+'</h3><ul>'+
+ html+='<div class="notebox" style="margin-bottom:26px"><h3 class="serif" style="font-size:25px;margin-bottom:10px">📝 '+L("অধ্যায়ের নোট — মূল পয়েন্ট","Chapter notes — key points")+"</h3>"+(les?"":chapterExamples(c,s,i))+"<ul>"+
   pts.map(function(p){return "<li class='readline' data-act='readLine' tabindex='0' role='button'>"+esc(p)+"</li>"}).join("")+"</ul>"+
   '<p class="readline" data-act="readLine" tabindex="0" role="button" style="background:#FFF4D6;border-radius:12px;padding:12px 16px;line-height:1.75">🎯 '+esc(studyTask(c))+"</p>"+
   '<p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px"><button class="revealbtn" data-act="printNote" data-a1="'+c+'" data-a2="'+s+'" data-a3="'+i+'">🖨️ '+L("নোট ছাপানোর জন্য সাজাও","Prepare note to print")+'</button></p></div>';
@@ -2565,7 +2693,7 @@ function renderLesson(c,s,i){
  html+=mcqs.map(function(q,qi){
   return '<div class="qbox"><p class="qt">'+num(qi+1)+'. <span class="readline" data-act="readLine" tabindex="0" role="button">'+esc(q[0])+'</span></p><div class="opts">'+q[1].map(function(o,oi){
    return '<button id="chopt-'+qi+"-"+oi+'" data-act="pickChapter" data-a1="'+qi+'" data-a2="'+oi+'">'+esc(o)+"</button>"}).join("")+
-   '</div><div class="explain" id="chexpl-'+qi+'"></div></div>'}).join("");
+   '</div><div class="explain readable" data-act="readLine" tabindex="-1" role="button" id="chexpl-'+qi+'"></div></div>'}).join("");
  html+='<div id="chScore"></div>';
  html+='<h3 class="serif" style="font-size:25px;margin:26px 0 14px">❓ '+L("সংক্ষিপ্ত প্রশ্ন — আগে ভাবো, তারপর উত্তর দেখো","Short questions — think first, then reveal")+"</h3>"+
   '<div style="margin-bottom:30px">'+shortRows(shorts)+"</div>";
@@ -2574,7 +2702,7 @@ function renderLesson(c,s,i){
   html+='<div class="notebox" style="margin-bottom:30px"><h3 class="serif" style="font-size:25px;margin-bottom:12px">✍️ '+L("সৃজনশীল প্রশ্ন (CQ)","Creative question (CQ)")+'</h3>'+
    '<div class="stimulus readline" data-act="readLine" tabindex="0" role="button">'+esc(cq[3])+"</div>"+
    '<ol class="cqparts">'+cq[4].map(function(p,pi){return "<li class='readline' data-act='readLine' tabindex='0' role='button'><b>"+"কখগঘ"[pi]+".</b> "+esc(p)+' <span style="color:var(--mut)">('+num(marks[pi])+")</span></li>"}).join("")+"</ol>"+
-   '<p style="margin-top:16px"><button class="revealbtn" data-act="toggleCqOutline">'+L("মডেল উত্তর রূপরেখা দেখো / লুকাও","Show / hide model answer outline")+'</button></p><div class="outlinebox" id="cqOutline">'+esc(cq[5])+"</div></div>";
+   '<p style="margin-top:16px"><button class="revealbtn" data-act="toggleCqOutline">'+L("মডেল উত্তর রূপরেখা দেখো / লুকাও","Show / hide model answer outline")+'</button></p><div class="outlinebox readable" data-act="readLine" tabindex="-1" role="button" id="cqOutline">'+esc(cq[5])+"</div></div>";
  }
  html+='<h3 class="serif" style="font-size:25px;margin-bottom:6px">🎓 '+L("বাইরের ফ্রি রিসোর্স — এই অধ্যায়ের জন্য","Free public resources for this chapter")+"</h3>"+
   '<p style="color:var(--mut);margin:0 0 8px">'+L("সব লিংক যাচাই করা আসল সাইটে যায়। বইয়ের PDF শুধু সরকারি NCTB সাইট থেকেই নামাও।","Every link goes to a verified real site. Download book PDFs only from the official NCTB site.")+"</p>"+
@@ -2588,7 +2716,12 @@ function renderLesson(c,s,i){
  window._chQuiz={qs:mcqs,answers:mcqs.map(function(){return -1})};
 }
 function pickChapter(qi,oi){
- var st=window._chQuiz;if(!st||st.answers[qi]>-1)return;
+ var st=window._chQuiz;if(!st)return;
+ if(st.answers[qi]>-1){
+  var ob=document.getElementById("chopt-"+qi+"-"+oi);
+  if(ob&&window.speakText)speakText(st.qs[qi][1][oi],ob);
+  return;
+ }
  st.answers[qi]=oi;var q=st.qs[qi];
  q[1].forEach(function(o,k){
   var b=document.getElementById("chopt-"+qi+"-"+k);if(!b)return;
@@ -2596,8 +2729,10 @@ function pickChapter(qi,oi){
   b.disabled=true;
  });
  var ex=document.getElementById("chexpl-"+qi);
- if(ex){ex.className="explain show";ex.innerHTML=(oi===q[2]?"✅ <b>"+L("সঠিক!","Correct!")+"</b> ":"❌ <b>"+L("সঠিক উত্তর: ","Correct answer: ")+esc(q[1][q[2]])+"</b> ")+esc(q[3]||"")}
+ if(ex){ex.className="explain show readable";ex.innerHTML=(oi===q[2]?"✅ <b>"+L("সঠিক!","Correct!")+"</b> ":"❌ <b>"+L("সঠিক উত্তর: ","Correct answer: ")+esc(q[1][q[2]])+"</b> ")+esc(q[3]||"")}
  playSound(oi===q[2]?"correct":"wrong");
+ var ob2=document.getElementById("chopt-"+qi+"-"+oi);
+ if(ob2&&window.speakText)speakText(q[1][oi],ob2);
  var done=st.answers.filter(function(a){return a>-1}).length;
  if(done===st.qs.length){
   var sc=st.answers.filter(function(a,k){return a===st.qs[k][2]}).length;
@@ -2610,7 +2745,7 @@ function pickChapter(qi,oi){
 /* --- notes for every chapter --- */
 function noteHtml(c,s,i){
  var title=chaptersOf(c,s)[i],pts=topicPoints(c,s,i);
- return "<h2>"+esc(title)+"</h2><p><b>"+classLabel(c)+" · "+subjName(s)+" · "+L("অধ্যায় ","Chapter ")+num(i+1)+"</b></p><p class='readline' data-act='readLine' tabindex='0' role='button'>"+esc(chapterSummary(c,s,i))+"</p><h3 class='serif'>"+L("মূল পয়েন্ট","Key points")+"</h3><ul>"+
+ return "<h2>"+esc(title)+"</h2><p><b>"+classLabel(c)+" · "+subjName(s)+" · "+L("অধ্যায় ","Chapter ")+num(i+1)+"</b></p><p class='readline' data-act='readLine' tabindex='0' role='button'>"+esc(chapterSummary(c,s,i))+"</p>"+chapterExamples(c,s,i)+"<h3 class='serif'>"+L("মূল পয়েন্ট","Key points")+"</h3><ul>"+
   pts.map(function(p){return "<li class='readline' data-act='readLine' tabindex='0' role='button'>"+esc(p)+"</li>"}).join("")+"</ul><p class='readline' data-act='readLine' tabindex='0' role='button'>🎯 "+esc(studyTask(c))+"</p>";
 }
 function openNote(c,s,i){
@@ -2668,7 +2803,7 @@ function openCqAll(idx){
  h+='<div class="stimulus readline" data-act="readLine" tabindex="0" role="button">'+esc(x[3])+"</div>";
  h+='<ol class="cqparts">'+x[4].map(function(p,i){return "<li class='readline' data-act='readLine' tabindex='0' role='button'><b>"+"কখগঘ"[i]+".</b> "+esc(p)+' <span style="color:var(--mut)">('+num(marks[i])+")</span></li>"}).join("")+"</ol>";
  h+='<p style="margin-top:18px"><button class="revealbtn" data-act="toggleCqOutline">'+L("মডেল উত্তর রূপরেখা দেখো / লুকাও","Show / hide model answer outline")+'</button> '+
-  '<button class="revealbtn" data-act="openLesson" data-a1="'+x[0]+'" data-a2="'+x[1]+'" data-a3="'+x[2]+'">'+L("অধ্যায়ের পেজ খোলো","Open chapter page")+'</button></p><div class="outlinebox" id="cqOutline">'+esc(x[5])+"</div></div>";
+  '<button class="revealbtn" data-act="openLesson" data-a1="'+x[0]+'" data-a2="'+x[1]+'" data-a3="'+x[2]+'">'+L("অধ্যায়ের পেজ খোলো","Open chapter page")+'</button></p><div class="outlinebox readable" data-act="readLine" tabindex="-1" role="button" id="cqOutline">'+esc(x[5])+"</div></div>";
  document.getElementById("guideArea").innerHTML=h;try{window.scrollTo(0,0)}catch(e){}
 }
 function renderShortHub(){
@@ -2845,7 +2980,7 @@ function renderMyArea(){
  var favs=pgGet("pg-favs",[]).slice(0,6);
  var favHtml=favs.length?favs.map(function(k){
    var a=k.split("|"),c=+a[0],sb=a[1],i=+a[2];
-   return '<button class="favrow" data-act="openLesson" data-a1="'+c+'" data-a2="'+sb+'" data-a3="'+i+'"><span>⭐</span><span>'+esc(chaptersOf(c,sb)[i])+'<br><small style="color:var(--mut)">'+classLabel(c)+" · "+subjName(sb)+"</small></span></button>";
+   return '<button class="favrow" data-act="openLesson" data-a1="'+c+'" data-a2="'+sb+'" data-a3="'+i+'"><span>⭐</span><span><span class="readable" data-act="readLine" tabindex="-1" role="button">'+esc(chaptersOf(c,sb)[i])+'</span><br><small style="color:var(--mut)">'+classLabel(c)+" · "+subjName(sb)+"</small></span></button>";
   }).join("")
   :'<p>'+L("এখনো প্রিয় অধ্যায় নেই। যেকোনো অধ্যায় খুলে ☆ বোতামে চাপ দিলে এখানে জমা হবে।","No favourites yet. Open any chapter and tap ☆ to save it here.")+"</p>";
  el.innerHTML='<div class="mygrid">'+
@@ -2905,7 +3040,7 @@ function renderDrill(feedback){
  var q=drill.q;
  el.innerHTML='<div class="tabs" style="margin:14px 0 6px">'+chips+"</div>"+
   '<p id="drillScore" style="font-weight:700;margin:6px 0 0">'+L("স্কোর","Score")+": "+num(drill.score)+"/"+num(drill.total)+" · 🔥 "+num(drill.streak)+" "+L("টানা সঠিক","in a row")+"</p>"+
-  '<div class="drillq">'+num(q.a)+" "+q.op+" "+num(q.b)+" = ?</div>"+
+  '<div class="drillq readable" data-act="readLine" tabindex="-1" role="button">'+num(q.a)+" "+q.op+" "+num(q.b)+" = ?</div>"+
   '<div class="drillopts">'+q.opts.map(function(o,i){
     return '<button id="drillOpt'+i+'" data-act="drillAnswer" data-a1="'+i+'">'+num(o)+"</button>";
    }).join("")+"</div>"+
@@ -2913,7 +3048,12 @@ function renderDrill(feedback){
 }
 function drillMode(mode){ drill.mode=mode; drill.q=null; drill.lock=false; renderDrill(); }
 function drillAnswer(i){
- if(drill.lock||!drill.q)return;
+ if(!drill.q)return;
+ if(drill.lock){
+  var lb=document.getElementById("drillOpt"+i);
+  if(lb&&window.speakText)speakText(num(drill.q.opts[i]),lb,"bn");
+  return;
+ }
  drill.lock=true; drill.total++;
  var q=drill.q,ok=q.opts[i]===q.ans;
  var btn=document.getElementById("drillOpt"+i);
@@ -2927,32 +3067,38 @@ function drillAnswer(i){
  var fb=document.getElementById("drillFb");
  if(fb)fb.textContent=ok?L("✅ ঠিক! খুব ভালো।","✅ Correct! Well done.")
   :L("❌ সঠিক উত্তর ","❌ The answer is ")+num(q.ans);
- setTimeout(function(){ drill.q=null; drill.lock=false; renderDrill(); },950);
+ if(btn&&window.speakText)speakText(num(q.opts[i]),btn,"bn");
+ setTimeout(function(){
+  try{ var se=window.PGRead&&PGRead.speakingEl();
+   if(se&&se.id&&se.id.indexOf("drillOpt")===0)stopRead("drill-next"); }catch(e){}
+  drill.q=null; drill.lock=false; renderDrill();
+ },950);
 }
 function renderFun(){
  renderDrill();
  var vg=document.getElementById("vocabGrid");
  if(vg)vg.innerHTML=VOCAB.map(function(w){
-  return '<button class="vocab readline" data-act="readLine" data-lang="en" data-say="'+w[0]+'"><div class="em">'+w[2]+'</div><div class="w">'+w[0]+'</div><div class="m">'+w[1]+"</div></button>";
+  return '<button class="vocab readline" data-act="readLine" data-lang="en" data-say="'+w[0]+'"><div class="em">'+w[2]+'</div><div class="w readable" data-act="readLine" data-lang="en" data-say="'+w[0]+'" tabindex="-1" role="button">'+w[0]+'</div><div class="m readable" data-act="readLine" data-lang="bn" data-say="'+w[1]+'" tabindex="-1" role="button">'+w[1]+"</div></button>";
  }).join("");
  var ba=document.getElementById("bornomalaArea");
  if(ba){
   var vowels="অ আ ই ঈ উ ঊ ঋ এ ঐ ও ঔ".split(" ");
   var cons="ক খ গ ঘ ঙ চ ছ জ ঝ ঞ ট ঠ ড ঢ ণ ত থ দ ধ ন প ফ ব ভ ম য র ল শ ষ স হ ড় ঢ় য় ৎ ং ঃ ঁ".split(" ");
   var abc=[["A","Apple"],["B","Ball"],["C","Cat"],["D","Dog"],["E","Egg"],["F","Fish"],["G","Goat"],["H","Hen"],["I","Ice"],["J","Jug"],["K","Kite"],["L","Lion"],["M","Mango"],["N","Nest"],["O","Orange"],["P","Pen"],["Q","Queen"],["R","Rain"],["S","Sun"],["T","Tree"],["U","Umbrella"],["V","Van"],["W","Water"],["X","Box"],["Y","Yellow"],["Z","Zebra"]];
-  ba.innerHTML='<p style="font-weight:700;margin:10px 0 0">স্বরবর্ণ ('+num(vowels.length)+")</p>"+
+  ba.innerHTML='<p class="readable" data-act="readLine" tabindex="-1" role="button" style="font-weight:700;margin:10px 0 0">স্বরবর্ণ ('+num(vowels.length)+")</p>"+
    '<div class="lettergrid">'+vowels.map(function(x){return '<button class="letterbtn readline" data-act="readLine">'+x+"</button>";}).join("")+"</div>"+
-   '<p style="font-weight:700;margin:18px 0 0">ব্যঞ্জনবর্ণ ('+num(cons.length)+")</p>"+
+   '<p class="readable" data-act="readLine" tabindex="-1" role="button" style="font-weight:700;margin:18px 0 0">ব্যঞ্জনবর্ণ ('+num(cons.length)+")</p>"+
    '<div class="lettergrid">'+cons.map(function(x){return '<button class="letterbtn readline" data-act="readLine">'+x+"</button>";}).join("")+"</div>"+
-   '<p style="font-weight:700;margin:18px 0 0">English A–Z</p>'+
+   '<p class="readable" data-act="readLine" data-lang="en" tabindex="-1" role="button" style="font-weight:700;margin:18px 0 0">English A–Z</p>'+
    '<div class="lettergrid">'+abc.map(function(x){return '<button class="letterbtn readline" data-act="readLine" data-lang="en" data-say="'+x[0]+". "+x[1]+'">'+x[0]+"<small>"+x[1]+"</small></button>";}).join("")+"</div>";
  }
  var ra=document.getElementById("routineArea");
  if(ra){
   var days=["শনিবার","রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার"];
   var slots=[["বাংলা","গণিত","ইংরেজি"],["গণিত","বিজ্ঞান","বাংলা"],["ইংরেজি","বাংলাদেশ ও বিশ্বপরিচয়","গণিত"],["বিজ্ঞান","বাংলা","ধর্ম ও নৈতিক শিক্ষা"],["গণিত","ইংরেজি","বিজ্ঞান"],["সাপ্তাহিক রিভিশন","MCQ অনুশীলনী","গল্পের বই"]];
-  ra.innerHTML='<table class="routine"><tr><th>দিন</th><th>সকাল</th><th>বিকেল</th><th>রাত</th></tr>'+
-   days.map(function(d,i){return "<tr><td><b>"+d+"</b></td><td>"+slots[i][0]+"</td><td>"+slots[i][1]+"</td><td>"+slots[i][2]+"</td></tr>";}).join("")+
+  var cell=function(t,bold){return '<td class="readable" data-act="readLine" tabindex="-1" role="button">'+(bold?"<b>"+t+"</b>":t)+"</td>"};
+  ra.innerHTML='<table class="routine"><tr><th class="readable" data-act="readLine" tabindex="-1" role="button">দিন</th><th class="readable" data-act="readLine" tabindex="-1" role="button">সকাল</th><th class="readable" data-act="readLine" tabindex="-1" role="button">বিকেল</th><th class="readable" data-act="readLine" tabindex="-1" role="button">রাত</th></tr>'+
+   days.map(function(d,i){return "<tr>"+cell(d,true)+cell(slots[i][0])+cell(slots[i][1])+cell(slots[i][2])+"</tr>";}).join("")+
    '</table><p style="color:var(--mut);margin:12px 0 0">'+L("প্রতিদিন অল্প অল্প করে, নিয়মিত পড়াই সবচেয়ে কাজের। নিজের স্কুলের সময় অনুযায়ী বদলে নাও।","A little every day beats a lot once in a while. Adjust it to your school hours.")+"</p>";
  }
 }
