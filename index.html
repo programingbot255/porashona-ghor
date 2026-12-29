@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0B7A6E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="পড়াশোনা ঘর">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23FFF4D6'/%3E%3Crect x='34' y='38' width='34' height='104' rx='8' fill='%230B7A6E'/%3E%3Crect x='74' y='38' width='34' height='104' rx='8' fill='%23F2762E'/%3E%3Crect x='114' y='48' width='30' height='94' rx='8' fill='%23C21847'/%3E%3C/svg%3E">
+<script>try{if(window.localStorage.getItem("pg-dark")==="1")document.documentElement.classList.add("dark");var _z=parseFloat(window.localStorage.getItem("pg-zoom"));if(_z>=0.9&&_z<=1.3)document.documentElement.style.zoom=_z;}catch(e){}</script>
 <link rel="icon" href="data:,">
 <title>পড়াশোনা ঘর — Class 1–10 Bangla Learning</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,6 +42,8 @@ nav.main button.on{color:var(--teal);border-bottom-color:var(--teal)}
 .searchpill{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #D8C9A3;border-radius:999px;padding:7px 16px;font-weight:600;font-size:15px}
 .searchpill kbd{background:var(--cream);border:1px solid var(--line);border-radius:6px;padding:0 7px;font-family:inherit}
 .burger{display:none;background:#fff;border:1.5px solid #D8C9A3;border-radius:12px;width:44px;font-size:20px}
+.soundbtn{background:#fff;border:1.5px solid #D8C9A3;border-radius:999px;width:46px;height:46px;font-size:20px;display:grid;place-items:center;flex:none;padding:0;line-height:1}
+@media(max-width:900px){header.site .wrap{gap:10px}.soundbtn{width:42px;height:42px;font-size:18px}.searchpill{padding:7px 12px}}
 .hero{background:linear-gradient(180deg,var(--cream),#FFEDBE);overflow:hidden}
 .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center;padding:56px 20px 64px}
 .eyebrow{color:var(--teal);font-weight:700;font-size:17px;letter-spacing:.02em}
@@ -239,6 +248,78 @@ header.site{-webkit-backdrop-filter:blur(6px)}
  .badge{font-size:12px;padding:3px 9px}
 }
 
+
+/* --- tap a line to hear it read aloud --- */
+.readline{cursor:pointer;border-radius:8px;transition:background .25s;-webkit-tap-highlight-color:rgba(242,184,75,.35)}
+.readline::before{content:"🔊 ";font-size:.82em;opacity:.5}
+.readline:active{background:#FFF0C9}
+.readline.speaking{background:#FFF0C9;box-shadow:0 0 0 2px var(--amber);color:#211C15}
+.rcard p.readline{pointer-events:auto}
+li.readline{padding:2px 6px;margin-left:-6px}
+.readhint{color:var(--mut);font-size:14.5px;margin:12px 0 0;font-weight:600}
+#readToast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:250;background:#211C15;color:#F5EAD0;border-radius:999px;padding:10px 20px;font-size:14.5px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.35);display:none;max-width:92vw;text-align:center}
+.confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden}
+.confetti-wrap i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;opacity:.95;animation:confFall 2.4s ease-in forwards}
+@keyframes confFall{to{transform:translateY(108vh) rotate(720deg);opacity:.7}}
+@media(prefers-reduced-motion:reduce){.confetti-wrap{display:none}}
+/* --- my progress / today / favourites --- */
+.mygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-top:26px}
+.mycard{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:24px}
+.mycard h3{font-size:21px;margin:8px 0 6px}
+.mycard p{color:var(--mut);margin:0 0 12px}
+.mycard .ic{font-size:38px}
+.favrow{display:flex;align-items:center;gap:12px;width:100%;background:var(--cream2);border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;text-align:left;font:inherit;font-weight:600;margin-bottom:9px}
+.lessonacts{display:flex;gap:11px;flex-wrap:wrap;margin:16px 0 4px}
+.actbtn{border:1.5px solid #D8C9A3;background:var(--card);border-radius:999px;padding:10px 20px;font-weight:700;font-size:15.5px;min-height:48px;color:var(--ink)}
+.actbtn.done{background:var(--teal);border-color:var(--teal);color:#fff}
+.actbtn.faved{background:#FFF0C9;border-color:var(--amber)}
+/* --- fun zone: drill, vocab, letters, routine --- */
+.drillq{font-family:"Noto Serif Bengali",serif;font-size:clamp(38px,8vw,56px);font-weight:800;text-align:center;margin:14px 0 20px}
+.drillopts{display:grid;grid-template-columns:1fr 1fr;gap:13px;max-width:460px;margin:0 auto}
+.drillopts button{background:var(--cream2);border:2px solid var(--line);border-radius:16px;padding:16px;font-size:24px;font-weight:800;color:var(--ink);min-height:64px}
+.drillopts button.right{background:#DFF3EC;border-color:var(--teal)}
+.drillopts button.wrong{background:#FDE3EC;border-color:var(--crimson)}
+.vocabgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:22px 0 10px}
+.vocab{background:var(--card);border:0;border-radius:18px;box-shadow:var(--sh);padding:18px 12px;text-align:center;font:inherit;color:var(--ink);width:100%}
+.vocab .em{font-size:34px}
+.vocab .w{font-size:21px;font-weight:800;margin:6px 0 2px}
+.vocab .m{color:var(--mut);font-size:15px}
+.lettergrid{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 8px}
+.letterbtn{width:62px;height:62px;border-radius:16px;border:2px solid #D8C9A3;background:var(--card);font-size:27px;font-weight:800;color:var(--teal-d);font-family:"Noto Serif Bengali",serif;padding:0}
+.letterbtn.readline::before{content:""}
+.letterbtn small{display:block;font-size:10.5px;font-weight:600;color:var(--mut);font-family:"Hind Siliguri",sans-serif}
+.routine{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--sh);font-size:15px}
+.routine th,.routine td{padding:11px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.routine th{background:var(--teal);color:#fff}
+.topbtn{background:transparent;border:1.5px solid #5A5040;color:#F5EAD0;border-radius:999px;padding:2px 11px;min-height:30px;font-weight:700;font-size:13.5px}
+.sec-white{background:#fff}.sec-mint{background:#EAF6F1}
+/* --- dark mode --- */
+html.dark{--cream:#24352E;--cream2:#141D19;--ink:#EDE6D4;--mut:#B8AE97;--card:#1D2822;--line:#33413A;--teal-d:#7FD8C4}
+html.dark body{background:#101613}
+html.dark header.site{background:rgba(22,31,27,.96)}
+html.dark .hero{background:linear-gradient(180deg,#182420,#101613)}
+html.dark .hero p.lead{color:#D9CFB4}
+html.dark .sec-white,html.dark .sec-mint,html.dark .reassure{background:#141D19}
+html.dark .step,html.dark .feat,html.dark .book,html.dark .vcard,html.dark .chrow,html.dark .qbox,html.dark .notebox,html.dark .shortrow,html.dark .setcard,html.dark .gcard,html.dark .rescard,html.dark .rcard,html.dark .quiz,html.dark .progresswrap,html.dark .searchbox,html.dark .soonbox,html.dark .reassure li{background:#1D2822}
+html.dark .tabs button,html.dark .chipbtn,html.dark .backbtn,html.dark .revealbtn,html.dark .soundbtn,html.dark .searchpill,html.dark .burger,html.dark .quickbtn{background:#1D2822;color:var(--ink)}
+html.dark .quickbtn{color:#7FD8C4}
+html.dark .palbox{background:#1D2822}
+html.dark .palitem.sel,html.dark .palitem:hover{background:#24352E}
+html.dark .bottomnav{background:rgba(22,31,27,.98)}
+html.dark .bottomnav button.on{background:var(--teal);color:#fff}
+html.dark .classbox,html.dark .amber,html.dark .countcard{color:#211C15}
+html.dark .explain,html.dark .outlinebox{background:#17352B}
+html.dark .stimulus{color:#211C15}
+html.dark .opts button{color:var(--ink)}
+html.dark .opts button.right{background:#17352B}
+html.dark .drillopts button.right{background:#17352B}
+html.dark .drillopts button.wrong{background:#3D1A28}
+.logo{color:var(--ink)}
+html.dark .opts button.wrong{background:#3D1A28}
+html.dark .letterbtn{color:#7FD8C4}
+html.dark nav.main{background:#182420}
+html.dark .favrow{color:var(--ink)}
+
 /* --- guide hubs --- */
 .guidegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;margin:24px 0 14px}
 .gcard{background:#fff;border:0;border-radius:22px;box-shadow:var(--sh);padding:26px;text-align:left;font:inherit;width:100%}
@@ -291,6 +372,9 @@ body.printprep #printSheet{display:block;position:fixed;inset:0;z-index:200;back
   <span>🎓 <span data-i18n="topProp">প্রথম থেকে দশম শ্রেণির পড়া · সম্পূর্ণ বাংলায় · বিনামূল্যে</span></span>
   <span class="grow"></span>
   <span class="counts" id="topCounts"></span>
+  <button class="topbtn" data-act="fontDown" aria-label="লেখা ছোট করো (smaller text)">A−</button>
+  <button class="topbtn" data-act="fontUp" aria-label="লেখা বড় করো (bigger text)">A+</button>
+  <button class="topbtn" id="darkBtn" data-act="toggleDark" aria-label="ডার্ক মোড (dark mode)">🌙</button>
   <span class="langtog">
     <button id="langBn" class="on" data-act="setLang" data-a1="bn">বাংলা</button>
     <button id="langEn" data-act="setLang" data-a1="en">English</button>
@@ -309,10 +393,12 @@ body.printprep #printSheet{display:block;position:fixed;inset:0;z-index:200;back
     <button data-nav="books" data-act="go" data-a1="books" data-i18n="navBooks">বই</button>
     <button data-nav="videos" data-act="go" data-a1="videos" data-i18n="navVideos">পাঠের লাইব্রেরি</button>
     <button data-nav="guide" data-act="openGuide" data-a1="mcq" data-i18n="navGuide">গাইড</button>
+    <button data-nav="fun" data-act="go" data-a1="fun">খেলাঘর</button>
     <button data-nav="resources" data-act="go" data-a1="resources" data-i18n="navRes">রিসোর্স</button>
     <button data-nav="contact" data-act="go" data-a1="contact" data-i18n="navContact">সাহায্য</button>
   </nav>
   <button class="searchpill" data-act="openPalette">🔍 <span class="lbl" data-i18n="search">খুঁজুন</span> <kbd>/</kbd></button>
+  <button class="soundbtn" id="soundBtn" data-act="toggleSound" aria-pressed="true" aria-label="শব্দ বন্ধ করুন (sound on)" title="শব্দ: চালু">🔊</button>
 </div></header>
 
 <main>
@@ -357,6 +443,12 @@ body.printprep #printSheet{display:block;position:fixed;inset:0;z-index:200;back
   </div></div>
 
 
+  <section class="block sec-mint" style="padding-top:52px;padding-bottom:52px"><div class="wrap">
+    <div class="eyebrow">আমার পড়া</div>
+    <h2>আজকের পড়া আর তোমার অগ্রগতি</h2>
+    <div id="myArea"></div>
+  </div></section>
+
   <section class="block" style="padding-bottom:10px"><div class="wrap">
     <div class="eyebrow red" data-i18n="popEyebrow">এখনই পড়া যাবে</div>
     <h2 data-i18n="popH">পূর্ণ পাঠ থেকে শুরু করো</h2>
@@ -374,7 +466,7 @@ body.printprep #printSheet{display:block;position:fixed;inset:0;z-index:200;back
     <button class="cta" data-act="openGuide" data-a1="mcq"><span data-i18n="guideCta">অনুশীলনী শুরু করো</span> →</button>
   </div></section>
 
-  <section class="block" style="background:#EAF6F1;padding-bottom:56px"><div class="wrap">
+  <section class="block sec-mint" style="padding-bottom:56px"><div class="wrap">
     <div class="eyebrow" data-i18n="resEyebrow">আরও রিসোর্স</div>
     <h2 data-i18n="resTeaserH">বইয়ের PDF, ফ্রি কোর্স আর শেখার গাইড</h2>
     <div class="steps" style="margin-top:26px">
@@ -424,7 +516,7 @@ body.printprep #printSheet{display:block;position:fixed;inset:0;z-index:200;back
     </div>
   </div></section>
 
-  <section class="block" style="background:#fff"><div class="wrap">
+  <section class="block sec-white"><div class="wrap">
     <div class="eyebrow red" data-i18n="featEyebrow">পাঠের ভেতরে</div>
     <h2 data-i18n="featH">প্রতিটি পাঠে যা যা পাবে</h2>
     <div class="feats" id="featGrid"></div>
@@ -509,6 +601,25 @@ body.printprep #printSheet{display:block;position:fixed;inset:0;z-index:200;back
   <div id="guideArea"></div>
 </div></div>
 
+<!-- FUN ZONE -->
+<div class="view" id="view-fun"><div class="wrap">
+  <div class="pagehead"><div class="eyebrow">খেলাঘর</div>
+  <h2>খেলতে খেলতে অনুশীলন</h2>
+  <p style="color:var(--mut);font-size:17px;max-width:44em">নামতা ও মানসিক গণিতের ড্রিল, ইংরেজি শব্দভাণ্ডার, বর্ণমালা — যেকোনো লাইন বা কার্ডে চাপ দিলেই পড়ে শোনাবে।</p></div>
+
+  <h3 class="serif" style="font-size:27px;margin:18px 0 4px">🧮 গণিত ড্রিল — নামতা ও মানসিক হিসাব</h3>
+  <div id="drillArea"></div>
+
+  <h3 class="serif" style="font-size:27px;margin:44px 0 4px">🗣️ ইংরেজি শব্দভাণ্ডার — কার্ডে চাপ দিলে শুনবে</h3>
+  <div class="vocabgrid" id="vocabGrid"></div>
+
+  <h3 class="serif" style="font-size:27px;margin:44px 0 4px">🔤 বর্ণমালা — অক্ষরে চাপ দিলে শুনবে</h3>
+  <div id="bornomalaArea"></div>
+
+  <h3 class="serif" style="font-size:27px;margin:44px 0 14px">🗓️ সাপ্তাহিক পড়ার রুটিন (নমুনা)</h3>
+  <div id="routineArea" style="margin-bottom:64px"></div>
+</div></div>
+
 <!-- ABOUT -->
 <div class="view" id="view-about"><div class="wrap">
   <div class="pagehead"><div class="eyebrow" data-i18n="aboutEyebrow">আমাদের কথা</div>
@@ -567,6 +678,7 @@ body.printprep #printSheet{display:block;position:fixed;inset:0;z-index:200;back
   <button data-nav="books" data-act="go" data-a1="books"><span class="bi">📚</span><span data-i18n="navBooks">বই</span></button>
   <button data-nav="videos" data-act="go" data-a1="videos"><span class="bi">▶️</span><span data-i18n="navShort">পাঠ</span></button>
   <button data-nav="guide" data-act="openGuide" data-a1="mcq"><span class="bi">✅</span><span data-i18n="navGuide">গাইড</span></button>
+  <button data-nav="fun" data-act="go" data-a1="fun"><span class="bi">🎮</span><span>খেলাঘর</span></button>
   <button data-nav="resources" data-act="go" data-a1="resources"><span class="bi">🎓</span><span data-i18n="navRes">রিসোর্স</span></button>
   <button data-act="openPalette"><span class="bi">🔍</span><span data-i18n="search">খুঁজুন</span></button>
 </nav>
@@ -582,6 +694,239 @@ body.printprep #printSheet{display:block;position:fixed;inset:0;z-index:200;back
 </div>
 
 <script>
+/* ============ UI SOUNDS (Web Audio API, no audio files) ============
+   The AudioContext is created/resumed inside the first tap handler,
+   which is what iOS Safari requires. Everything is guarded so a
+   browser without Web Audio simply stays silent. */
+(function(){
+ var KEY="pg-sound", enabled=true;
+ try{ enabled=window.localStorage.getItem(KEY)!=="off"; }catch(e){}
+ var ctx=null, master=null, log=[];
+ function ensure(){
+  if(!enabled)return null;
+  try{
+   if(!ctx){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return null;
+    ctx=new AC();
+    master=ctx.createGain(); master.gain.value=0.9; master.connect(ctx.destination);
+   }
+   if(ctx.state==="suspended"||ctx.state==="interrupted"){
+    var pr=ctx.resume(); if(pr&&pr.catch)pr.catch(function(){});
+   }
+   return ctx;
+  }catch(e){ return null; }
+ }
+ function tone(freq,delay,dur,type,vol,freqEnd){
+  var t=ctx.currentTime+delay;
+  var o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type||"sine"; o.frequency.setValueAtTime(freq,t);
+  if(freqEnd)o.frequency.exponentialRampToValueAtTime(freqEnd,t+dur);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(master);
+  o.start(t); o.stop(t+dur+0.05);
+ }
+ function whoosh(){
+  var dur=0.28, t=ctx.currentTime;
+  var len=Math.floor(ctx.sampleRate*dur);
+  var buf=ctx.createBuffer(1,len,ctx.sampleRate);
+  var d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=ctx.createBufferSource(); src.buffer=buf;
+  var f=ctx.createBiquadFilter(); f.type="bandpass"; f.Q.value=1.1;
+  f.frequency.setValueAtTime(420,t);
+  f.frequency.exponentialRampToValueAtTime(1900,t+dur);
+  var g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.07,t+0.06);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(f); f.connect(g); g.connect(master);
+  src.start(t); src.stop(t+dur+0.05);
+ }
+ var SOUNDS={
+  click:function(){tone(660,0,0.07,"triangle",0.10,540);},
+  select:function(){tone(520,0,0.08,"triangle",0.09,470);},
+  pop:function(){tone(460,0,0.14,"sine",0.13,920);},
+  open:function(){whoosh();tone(440,0.02,0.18,"sine",0.11,880);},
+  reveal:function(){tone(540,0,0.16,"sine",0.13,1080);tone(1080,0.05,0.18,"sine",0.05);},
+  correct:function(){tone(880,0,0.32,"sine",0.15);tone(1318.5,0.09,0.40,"sine",0.15);tone(1760,0.09,0.30,"sine",0.04);},
+  wrong:function(){tone(233,0,0.26,"triangle",0.11,185);tone(185,0.10,0.30,"sine",0.09,155);},
+  complete:function(){[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,i*0.11,0.42,"sine",0.14);});tone(1568,0.33,0.40,"sine",0.04);},
+  on:function(){tone(659.25,0,0.18,"sine",0.12);tone(987.77,0.08,0.26,"sine",0.12);}
+ };
+ function play(name){
+  try{
+   if(!enabled||!SOUNDS[name])return false;
+   if(!ensure())return false;
+   SOUNDS[name]();
+   log.push(name); if(log.length>50)log.shift();
+   return true;
+  }catch(e){ return false; }
+ }
+ function updateBtn(){
+  var b=document.getElementById("soundBtn"); if(!b)return;
+  b.textContent=enabled?"🔊":"🔇";
+  b.setAttribute("aria-pressed",enabled?"true":"false");
+  b.setAttribute("aria-label",enabled?"শব্দ বন্ধ করুন (sound on)":"শব্দ চালু করুন (sound off)");
+  b.title=enabled?"শব্দ: চালু":"শব্দ: বন্ধ";
+ }
+ function toggle(){
+  enabled=!enabled;
+  try{ window.localStorage.setItem(KEY,enabled?"on":"off"); }catch(e){}
+  updateBtn();
+  if(enabled)play("on"); /* turning on chimes; turning off stays silent */
+  return enabled;
+ }
+ window.playSound=play;
+ window.toggleSound=toggle;
+ window.PGSound={play:play,toggle:toggle,unlock:ensure,
+  isOn:function(){return enabled;},
+  state:function(){return ctx?ctx.state:"none";},
+  log:log};
+ updateBtn();
+})();
+</script>
+<script>
+/* ============ TAP A LINE TO HEAR IT (speechSynthesis) ============
+   No separate Listen button: tapping any .readline reads that line
+   aloud in Bangla (bn-BD, bn-IN / any bn voice fallback). Tap the
+   same line again to stop; tap another line to switch. Speech is
+   independent of the UI-sound toggle: a tap is an explicit request.
+   Started synchronously inside the tap handler for iOS Safari. */
+(function(){
+ var state="idle", gen=0, chunks=[], idx=0, curEl=null, log=[], warnedNoVoice=false;
+ function toast(msg){
+  try{
+   var t=document.getElementById("readToast");
+   if(!t){t=document.createElement("div");t.id="readToast";document.body.appendChild(t);}
+   t.textContent=msg;t.style.display="block";
+   clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none";},3600);
+  }catch(e){}
+ }
+ function clean(text){
+  return String(text||"")
+   .replace(/[^\u0980-\u09FFa-zA-Z0-9\s।.,!?%+\-×÷=()\/:;'"“”‘’]/g," ")
+   .replace(/\s+/g," ").trim();
+ }
+ function splitChunks(text){
+  var parts=text.match(/[^।.!?]+[।.!?]+|[^।.!?]+$/g)||[text], out=[];
+  parts.forEach(function(part){
+   part=part.trim(); if(!part)return;
+   while(part.length>170){
+    var cut=part.lastIndexOf(" ",170); if(cut<60)cut=170;
+    out.push(part.slice(0,cut).trim()); part=part.slice(cut).trim();
+   }
+   if(part)out.push(part);
+  });
+  return out.length?out:[text];
+ }
+ function pickVoice(lang){
+  try{
+   var vs=window.speechSynthesis.getVoices()||[];
+   var want=lang==="en"?["en-US","en-GB","en"]:["bn-BD","bn-IN","bn"];
+   for(var w=0;w<want.length;w++)
+    for(var i=0;i<vs.length;i++)
+     if(vs[i].lang&&vs[i].lang.replace("_","-").toLowerCase().indexOf(want[w].toLowerCase())===0)return vs[i];
+   return null;
+  }catch(e){ return null; }
+ }
+ function clearHighlight(){ if(curEl&&curEl.classList)curEl.classList.remove("speaking"); }
+ function stop(reason){
+  gen++; state="idle"; chunks=[]; idx=0; clearHighlight(); curEl=null;
+  try{ if(window.speechSynthesis)window.speechSynthesis.cancel(); }catch(e){}
+  log.push("stop"+(reason?":"+reason:"")); if(log.length>50)log.shift();
+ }
+ function speakNext(myGen,lang,voice){
+  if(myGen!==gen)return;
+  if(idx>=chunks.length){
+   state="idle"; clearHighlight(); curEl=null; log.push("end"); return;
+  }
+  var u;
+  try{ u=new SpeechSynthesisUtterance(chunks[idx]); }
+  catch(e){ state="idle"; clearHighlight(); return; }
+  u.lang=voice?voice.lang:(lang==="en"?"en-US":"bn-BD");
+  if(voice)u.voice=voice;
+  u.rate=0.95; u.pitch=1;
+  u.onend=function(){ if(myGen===gen){idx++;speakNext(myGen,lang,voice);} };
+  u.onerror=function(ev){
+   if(myGen!==gen)return;
+   if(ev&&(ev.error==="canceled"||ev.error==="interrupted"))return;
+   idx++; speakNext(myGen,lang,voice);
+  };
+  try{ window.speechSynthesis.speak(u); }
+  catch(e){ state="idle"; clearHighlight(); curEl=null; }
+ }
+ function readEl(el){
+  try{
+   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
+    toast("এই ব্রাউজারে পড়ে শোনানো যাচ্ছে না।"); log.push("unsupported"); return;
+   }
+   if(state==="speaking"&&curEl===el){ stop("same-line"); return; }
+   var lang=el.getAttribute&&el.getAttribute("data-lang")==="en"?"en":"bn";
+   var text=clean(el.getAttribute&&el.getAttribute("data-say")||el.textContent);
+   if(!text)return;
+   if(state==="speaking"){ gen++; try{window.speechSynthesis.cancel();}catch(e){} }
+   clearHighlight();
+   curEl=el; if(el.classList)el.classList.add("speaking");
+   chunks=splitChunks(text); idx=0; state="speaking";
+   var voice=pickVoice(lang);
+   if(lang==="bn"&&!voice&&!warnedNoVoice){
+    warnedNoVoice=true;
+    toast("ডিভাইসে বাংলা ভয়েস পাওয়া যায়নি — তবু পড়ার চেষ্টা হচ্ছে।");
+   }
+   log.push("speak lang="+(voice?voice.lang:(lang==="en"?"en-US":"bn-BD"))+
+    " voice="+(voice?voice.name:"none")+" chunks="+chunks.length+" text="+text.slice(0,80));
+   if(log.length>50)log.shift();
+   speakNext(gen,lang,voice);
+  }catch(e){ state="idle"; clearHighlight(); curEl=null; }
+ }
+ window.readLineEl=readEl;
+ window.stopRead=stop;
+ window.PGRead={read:readEl,stop:stop,log:log,
+  state:function(){return state;},
+  speakingEl:function(){return curEl;}};
+ document.addEventListener("keydown",function(e){
+  var el=e.target;
+  if(el&&el.classList&&el.classList.contains("readline")&&(e.key==="Enter"||e.key===" ")){
+   e.preventDefault(); readEl(el);
+  }
+ });
+ window.addEventListener("pagehide",function(){ if(state==="speaking")stop("pagehide"); });
+ try{ if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=function(){}; }catch(e){}
+})();
+/* confetti burst for quiz completion (DOM only, reduced-motion safe) */
+function confettiBurst(){
+ try{
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var wrap=document.createElement("div"); wrap.className="confetti-wrap";
+  var colors=["#0B7A6E","#F2B84B","#C21847","#F2762E","#3E7CB1","#7C4DDB"];
+  for(var i=0;i<38;i++){
+   var bit=document.createElement("i");
+   bit.style.left=(Math.random()*100)+"%";
+   bit.style.background=colors[i%colors.length];
+   bit.style.animationDelay=(Math.random()*0.45)+"s";
+   bit.style.transform="rotate("+(Math.random()*360)+"deg)";
+   wrap.appendChild(bit);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(function(){ if(wrap.parentNode)wrap.parentNode.removeChild(wrap); },3200);
+ }catch(e){}
+}
+/* tiny localStorage helpers (progress, favourites, prefs) */
+function pgGet(key,fallback){
+ try{ var v=window.localStorage.getItem(key); return v?JSON.parse(v):fallback; }
+ catch(e){ return fallback; }
+}
+function pgSet(key,value){
+ try{ window.localStorage.setItem(key,JSON.stringify(value)); }catch(e){}
+}
+function pgKey(c,s,i){ return c+"|"+s+"|"+i; }
+function pgDone(c,s,i){ return !!pgGet("pg-progress",{})[pgKey(c,s,i)]; }
+function pgFav(c,s,i){ return pgGet("pg-favs",[]).indexOf(pgKey(c,s,i))>-1; }
+</script>
+<script>
 /* Tap handling via event delegation (no inline onclick: the Muse web view
    blocks inline handlers, which made every button dead on the phone). */
 (function(){
@@ -596,16 +941,40 @@ body.printprep #printSheet{display:block;position:fixed;inset:0;z-index:200;back
     revealCard:function(el){revealCard(el);},
     answer:function(el,a){answer(el,a[0],a[1],a[2]);},
     setLevel:function(el,a){setLevel(a[0],el);},
-    setResFilter:function(el,a){setResFilter(a[0],el);}
+    setResFilter:function(el,a){setResFilter(a[0],el);},
+    toggleSound:function(){toggleSound();},
+    readLine:function(el){readLineEl(el);}
   };
   document.addEventListener('click',function(e){
     var el=e.target;
     while(el&&el!==document&&!(el.getAttribute&&el.getAttribute('data-act')))el=el.parentNode;
-    if(!el||el===document)return;
+    if(!el||el===document){
+      try{ if(e.target&&e.target.closest&&e.target.closest('a[href]')&&window.PGSound)PGSound.play('click'); }catch(err){}
+      return;
+    }
     var act=el.getAttribute('data-act');
     var args=[arg(el.getAttribute('data-a1')),arg(el.getAttribute('data-a2')),
               arg(el.getAttribute('data-a3')),arg(el.getAttribute('data-a4'))];
     while(args.length&&args[args.length-1]===undefined)args.pop();
+    /* navigating away stops any line being read aloud */
+    try{
+      var NAV={go:1,openClass:1,openSubject:1,openLesson:1,openGuide:1,setGuideTab:1,renderGuide:1,closeSession:1,palGo:1,openSet:1,openModelTest:1,openBritti:1,openCq:1,openCqAll:1,openShortChapter:1,openNote:1,jumpMcq:1,setLang:1,retrySession:1,submitTest:1,startDailyMcq:1};
+      if(NAV[act]&&window.stopRead&&window.PGRead&&PGRead.state()==="speaking")stopRead('nav');
+    }catch(err){}
+    /* UI sound for this tap; creating/resuming the AudioContext here,
+       inside the user gesture, is what unlocks audio on iOS Safari.
+       Answer/submit/card actions play their own sounds in their logic. */
+    try{
+      if(window.PGSound){
+        var OPEN={openLesson:1,openClass:1,openSubject:1,openSet:1,openModelTest:1,openBritti:1,openCq:1,openCqAll:1,openShortChapter:1,openNote:1,palGo:1};
+        var POP={openPalette:1,toggleNext:1,toggleCqOutline:1};
+        var OWN={answer:1,pickChapter:1,pickAnswer:1,submitTest:1,revealCard:1,toggleSound:1,paletteBackdrop:1,readLine:1,toggleDone:1,toggleFav:1,drillAnswer:1};
+        if(OPEN[act])PGSound.play('open');
+        else if(POP[act])PGSound.play('pop');
+        else if(OWN[act])PGSound.unlock();
+        else PGSound.play('click');
+      }
+    }catch(err){}
     try{
       if(special[act])special[act](el,args,e);
       else if(typeof window[act]==='function')window[act].apply(null,args);
@@ -878,7 +1247,9 @@ function renderShelf(){
  groups.forEach(function(g){
   html+='<div class="shelf"><div class="classgrid">'+g.map(function(c){
    var spines=CLASS_SUBJECTS[c].map(function(s,i){return '<i style="height:'+(26+((c*7+i*13)%18))+'px;background:'+SPINE_COLORS[(c+i)%SPINE_COLORS.length]+'"></i>'}).join("");
-   return '<button class="classbox" style="background:'+CLASS_COLORS[c-1]+'" data-act="openClass" data-a1="'+c+'"><div class="big">'+num(c)+'</div><div class="lbl">'+classLabel(c)+'</div><div class="cnt">'+num(CLASS_SUBJECTS[c].length)+" "+(LANG==="bn"?"টি বই":"books")+'</div><div class="spines">'+spines+"</div></button>"}).join("")+'</div><div class="plank"></div></div>';
+   var _tot=0,_done=0,_prog=pgGet("pg-progress",{});
+   CLASS_SUBJECTS[c].forEach(function(s2){chaptersOf(c,s2).forEach(function(_,i2){_tot++;if(_prog[c+"|"+s2+"|"+i2])_done++;});});
+   return '<button class="classbox" style="background:'+CLASS_COLORS[c-1]+'" data-act="openClass" data-a1="'+c+'"><div class="big">'+num(c)+'</div><div class="lbl">'+classLabel(c)+'</div><div class="cnt">'+num(CLASS_SUBJECTS[c].length)+" "+(LANG==="bn"?"টি বই":"books")+" · "+num(_done)+"/"+num(_tot)+" "+(LANG==="bn"?"অধ্যায় শেষ":"chapters done")+'</div><div class="spines">'+spines+"</div></button>"}).join("")+'</div><div class="plank"></div></div>';
  });
  if(level==="all"||level==="secondary")html+='<p style="color:var(--mut);font-size:15.5px;margin:-18px 0 50px">'+(LANG==="bn"?"নবম–দশম শ্রেণিতে বিজ্ঞান, মানবিক ও ব্যবসায় শিক্ষা — তিন শাখার বই-ই তাকে রাখা হয়েছে।":"Classes 9–10 include Science, Humanities and Business Studies stream books.")+"</p>";
  document.getElementById("shelfArea").innerHTML=html;
@@ -924,9 +1295,9 @@ function renderLesson(c,s,i){
   return;
  }
  var cards=L.cards.map(function(card,idx){
-  return '<button class="rcard" data-act="revealCard"><div class="ic">'+card[0]+'</div><h3>'+esc(card[1])+'</h3><p>'+esc(card[2])+'</p><span class="tap">'+(LANG==="bn"?"চাপ দিয়ে খোলো 👆":"Tap to reveal 👆")+"</span></button>"}).join("");
+  return '<button class="rcard" data-act="revealCard"><div class="ic">'+card[0]+'</div><h3>'+esc(card[1])+'</h3><p class="readline" data-act="readLine" tabindex="0" role="button">'+esc(card[2])+'</p><span class="tap">'+(LANG==="bn"?"চাপ দিয়ে খোলো 👆":"Tap to reveal 👆")+"</span></button>"}).join("");
  var quiz=L.quiz.map(function(q,qi){
-  return '<div class="q"><p class="qt">'+num(qi+1)+". "+esc(q[0])+'</p><div class="opts">'+q[1].map(function(o,oi){
+  return '<div class="q"><p class="qt">'+num(qi+1)+'. <span class="readline" data-act="readLine" tabindex="0" role="button">'+esc(q[0])+'</span></p><div class="opts">'+q[1].map(function(o,oi){
    return '<button data-act="answer" data-a1="'+qi+'" data-a2="'+oi+'" data-a3="'+q[2]+'">'+esc(o)+"</button>"}).join("")+'</div><p class="fb" id="fb'+qi+'"></p></div>'}).join("");
  document.getElementById("lessonArea").innerHTML=head+
   '<div class="progresswrap"><b>'+(LANG==="bn"?"তোমার অগ্রগতি":"Your progress")+'</b> — <span id="progText">'+num(0)+"/"+num(L.cards.length)+" "+(LANG==="bn"?"টি কার্ড খোলা হয়েছে":"cards revealed")+'</span><div class="pbar"><i id="progBar"></i></div></div>'+
@@ -938,23 +1309,28 @@ function renderLesson(c,s,i){
 }
 function revealCard(el){
  if(el.classList.contains("open"))return;el.classList.add("open");
+ playSound("reveal");
  var opened=document.querySelectorAll(".rcard.open").length;
  document.getElementById("progText").textContent=num(opened)+"/"+num(window._cardsTotal)+" "+(LANG==="bn"?"টি কার্ড খোলা হয়েছে":"cards revealed");
  document.getElementById("progBar").style.width=(opened/window._cardsTotal*100)+"%";
+ if(opened>=window._cardsTotal)setTimeout(function(){playSound("complete");confettiBurst();},350);
 }
 function answer(btn,qi,oi,correct){
  var box=btn.parentElement,fb=document.getElementById("fb"+qi);
  if(window._quiz.done[qi])return;
  if(oi===correct){
   btn.classList.add("right");window._quiz.done[qi]=true;window._quiz.right++;
+  playSound("correct");
   fb.textContent=LANG==="bn"?"✅ ঠিক উত্তর! খুব ভালো।":"✅ Correct! Well done.";fb.classList.add("show");
   box.querySelectorAll("button").forEach(function(b){b.disabled=true});
  }else{
   btn.classList.add("wrong");btn.disabled=true;
+  playSound("wrong");
   fb.textContent=(LANG==="bn"?"💡 ইঙ্গিত: ":"💡 Hint: ")+window._quiz.hints[qi];fb.classList.add("show");
  }
  var doneCount=Object.keys(window._quiz.done).length;
  if(doneCount===window._quiz.total){
+  setTimeout(function(){playSound("complete");confettiBurst();},500);
   document.getElementById("quizScore").textContent=(LANG==="bn"?"🎉 কুইজ শেষ! তুমি পেয়েছ ":"🎉 Quiz finished! You scored ")+num(window._quiz.right)+"/"+num(window._quiz.total)+(LANG==="bn"?" — আরেকটি অধ্যায় পড়বে?":" — ready for another chapter?");
  }
 }
@@ -1440,7 +1816,7 @@ function renderSession(){
   var opts=q[1].map(function(o,oi){
    return '<button id="opt-'+qi+"-"+oi+'" data-act="pickAnswer" data-a1="'+qi+'" data-a2="'+oi+'">'+esc(o)+"</button>";
   }).join("");
-  return '<div class="qbox" id="qbox-'+qi+'"><p class="qt">'+num(qi+1)+". "+esc(q[0])+'</p><div class="opts">'+opts+'</div><div class="explain" id="expl-'+qi+'"></div></div>';
+  return '<div class="qbox" id="qbox-'+qi+'"><p class="qt">'+num(qi+1)+'. <span class="readline" data-act="readLine" tabindex="0" role="button">'+esc(q[0])+'</span></p><div class="opts">'+opts+'</div><div class="explain" id="expl-'+qi+'"></div></div>';
  }).join("");
  h+='<div id="scoreArea"></div>'+s.extraHtml;
  document.getElementById("guideArea").innerHTML=h;
@@ -1475,16 +1851,23 @@ function paintScore(){
  if(!done){area.innerHTML="";return}
  var sc=scoreCount(),pct=Math.round(sc/s.qs.length*100);
  var msg=pct>=80?L("চমৎকার! এই অধ্যায়টা তোমার দখলে।","Excellent! You have mastered this."):pct>=50?L("ভালো! ভুলগুলোর ব্যাখ্যা পড়ে আবার চেষ্টা করো।","Good! Read the explanations and try again."):L("হাল ছেড়ো না — ব্যাখ্যাগুলো পড়ে আবার দাও।","Keep going — read the explanations and retry.");
- area.innerHTML='<div class="scorebox"><div class="big">'+num(sc)+" / "+num(s.qs.length)+"</div><p>"+num(pct)+"% · "+msg+'</p><button class="cta" data-act="retrySession">↻ '+L("আবার চেষ্টা করো","Try again")+"</button></div>";
+ var best=pgGet("pg-best",{}),prevBest=best[s.title]||0;
+ if(pct>prevBest){best[s.title]=pct;pgSet("pg-best",best);prevBest=pct;}
+ area.innerHTML='<div class="scorebox"><div class="big">'+num(sc)+" / "+num(s.qs.length)+"</div><p>"+num(pct)+"% · "+msg+"<br>"+L("এই সেটে তোমার সেরা স্কোর: ","Your best score on this set: ")+num(prevBest)+'%</p><button class="cta" data-act="retrySession">↻ '+L("আবার চেষ্টা করো","Try again")+"</button></div>";
 }
 function pickAnswer(qi,oi){
  var s=session;if(!s||s.submitted)return;
  if(s.mode==="practice"&&s.answers[qi]>-1)return;
  s.answers[qi]=oi;paintQuestion(qi);updateProgress();paintScore();
+ if(s.mode==="practice"){
+  playSound(oi===s.qs[qi][2]?"correct":"wrong");
+  if(answeredCount()===s.qs.length)setTimeout(function(){playSound("complete");confettiBurst();},550);
+ }else playSound("select");
 }
 function submitTest(){
  var s=session;if(!s||s.submitted)return;
  s.submitted=true;stopTimer();renderSession();
+ playSound("complete");confettiBurst();
  var el=document.getElementById("scoreArea");if(el)try{el.scrollIntoView({behavior:"smooth"})}catch(e){}
 }
 function retrySession(){
@@ -1515,8 +1898,8 @@ function openCq(idx){
  var marks=["১","২","৩","৪"];
  var h='<button class="backbtn" data-act="renderGuide">← '+L("সব সৃজনশীল সেট","All creative sets")+"</button>";
  h+='<div class="notebox"><span class="tag" style="background:#DFF3EC;color:var(--teal-d);font-weight:700;border-radius:999px;padding:3px 12px">'+classLabel(x[0])+" · "+subjName(x[1])+'</span><h3 class="serif" style="font-size:26px;margin:12px 0 4px">'+esc(chaptersOf(x[0],x[1])[x[2]])+"</h3>";
- h+='<div class="stimulus">'+esc(x[3])+"</div>";
- h+='<ol class="cqparts">'+x[4].map(function(p,i){return "<li><b>"+"কখগঘ"[i]+".</b> "+esc(p)+' <span style="color:var(--mut)">('+num(marks[i])+")</span></li>"}).join("")+"</ol>";
+ h+='<div class="stimulus readline" data-act="readLine" tabindex="0" role="button">'+esc(x[3])+"</div>";
+ h+='<ol class="cqparts">'+x[4].map(function(p,i){return "<li class='readline' data-act='readLine' tabindex='0' role='button'><b>"+"কখগঘ"[i]+".</b> "+esc(p)+' <span style="color:var(--mut)">('+num(marks[i])+")</span></li>"}).join("")+"</ol>";
  h+='<p style="margin-top:18px"><button class="revealbtn" data-act="toggleCqOutline">'+L("মডেল উত্তর রূপরেখা দেখো / লুকাও","Show / hide model answer outline")+'</button></p><div class="outlinebox" id="cqOutline">'+esc(x[5])+"</div></div>";
  document.getElementById("guideArea").innerHTML=h;try{window.scrollTo(0,0)}catch(e){}
 }
@@ -1525,7 +1908,7 @@ function setShortClass(c){shortClass=c;shortSubj="all";renderGuide()}
 function setShortSubj(s){shortSubj=s;renderGuide()}
 function shortRows(list){
  return list.map(function(x,i){
-  return '<div class="shortrow"><p class="sq">'+num(i+1)+". "+esc(x[3])+' <span style="color:var(--mut);font-size:14px">('+classLabel(x[0])+" · "+subjName(x[1])+')</span></p><button class="revealbtn" data-act="toggleNext">'+L("উত্তর দেখো","Show answer")+'</button><p class="sa">'+esc(x[4])+"</p></div>";
+  return '<div class="shortrow"><p class="sq">'+num(i+1)+'. <span class="readline" data-act="readLine" tabindex="0" role="button">'+esc(x[3])+'</span> <span style="color:var(--mut);font-size:14px">('+classLabel(x[0])+" · "+subjName(x[1])+')</span></p><button class="revealbtn" data-act="toggleNext">'+L("উত্তর দেখো","Show answer")+'</button><p class="sa readline" data-act="readLine" tabindex="0" role="button">'+esc(x[4])+"</p></div>";
  }).join("");
 }
 function renderShortHub(){
@@ -1636,6 +2019,8 @@ function renderCounts(){
 /* --- nav / language integration --- */
 function go(view){
  if(view!=="guide")stopTimer();
+ if(view==="home")renderMyArea();
+ if(view==="fun")renderFun();
  document.querySelectorAll(".view").forEach(function(v){v.classList.remove("on")});
  document.getElementById("view-"+view).classList.add("on");
  document.querySelectorAll("[data-nav]").forEach(function(b){b.classList.toggle("on",b.dataset.nav===view||(view==="class"||view==="subject"||view==="lesson")&&b.dataset.nav==="books")});
@@ -1650,7 +2035,7 @@ function setLang(l){
  document.querySelectorAll("[data-i18n]").forEach(function(e){e.textContent=t(e.dataset.i18n)});
  document.querySelectorAll("[data-i18n-ph]").forEach(function(e){e.placeholder=t(e.dataset.i18nPh)});
  document.querySelectorAll("[data-num]").forEach(function(e){e.textContent=num(e.textContent)});
- renderCounts();renderFeatures();renderFooter();renderShelf();renderVideos();buildPalChips();renderQuick();renderHomeLessons();renderResources();renderHomeGuide();renderGuide();
+ renderCounts();renderFeatures();renderFooter();renderShelf();renderVideos();buildPalChips();renderQuick();renderHomeLessons();renderResources();renderHomeGuide();renderGuide();renderMyArea();renderFun();
  if(curClass)renderClass(curClass);if(curSubject)renderSubject(curClass,curSubject);
  if(curLesson)renderLesson(curLesson[0],curLesson[1],curLesson[2]);
 }
@@ -2142,12 +2527,13 @@ function renderClass(c){
  document.getElementById("classArea").innerHTML=
   '<button class="backbtn" data-act="go" data-a1="books">← '+L("বইয়ের তাক","Bookshelf")+'</button>'+
   '<div class="pagehead"><div class="eyebrow">'+(c<=5?L("প্রাথমিক স্তর","Primary level"):L("মাধ্যমিক স্তর","Secondary level"))+'</div><h2>'+classLabel(c)+'</h2><p style="color:var(--mut);font-size:17px">'+num(CLASS_SUBJECTS[c].length)+" "+L("টি বই — প্রতিটি অধ্যায়েই নোট, MCQ ও রিসোর্স লিংক আছে। পছন্দের বইয়ে চাপ দাও।","books — every chapter has notes, MCQs and resource links. Tap a book.")+'</p></div>'+
+  (function(){var tot=0,done=0,prog=pgGet("pg-progress",{});CLASS_SUBJECTS[c].forEach(function(s2){chaptersOf(c,s2).forEach(function(_,i2){tot++;if(prog[c+"|"+s2+"|"+i2])done++;});});var pct=tot?Math.round(done/tot*100):0;return '<div class="progresswrap"><b>'+L("এই শ্রেণির অগ্রগতি","Progress in this class")+'</b> — '+num(done)+"/"+num(tot)+" "+L("টি অধ্যায় সম্পন্ন","chapters complete")+" ("+num(pct)+'%)<div class="pbar"><i style="width:'+pct+'%"></i></div></div>';})()+
   '<div class="bookgrid">'+books+"</div>";
 }
 function renderSubject(c,s){
  var chs=chaptersOf(c,s);
  var rows=chs.map(function(title,i){
-  return '<button class="chrow" data-act="openLesson" data-a1="'+c+'" data-a2="'+s+'" data-a3="'+i+'"><span class="no" style="background:'+SUBJECTS[s].color+'">'+num(i+1)+'</span><span class="t">'+esc(title)+'</span><span class="badge ready">'+chapterBadge(c,s,i)+"</span></button>"}).join("");
+  return '<button class="chrow" data-act="openLesson" data-a1="'+c+'" data-a2="'+s+'" data-a3="'+i+'"><span class="no" style="background:'+SUBJECTS[s].color+'">'+(pgDone(c,s,i)?"✓":num(i+1))+'</span><span class="t">'+(pgFav(c,s,i)?"⭐ ":"")+esc(title)+'</span><span class="badge ready">'+(pgDone(c,s,i)?L("সম্পন্ন","Done"):chapterBadge(c,s,i))+"</span></button>"}).join("");
  document.getElementById("subjectArea").innerHTML=
   '<button class="backbtn" data-act="openClass" data-a1="'+c+'">← '+classLabel(c)+'</button>'+
   '<div class="crumb"><button data-act="go" data-a1="books">'+L("বইয়ের তাক","Bookshelf")+'</button> › <button data-act="openClass" data-a1="'+c+'">'+classLabel(c)+"</button> › "+subjName(s)+"</div>"+
@@ -2159,22 +2545,25 @@ function renderLesson(c,s,i){
  var pts=topicPoints(c,s,i),mcqs=chapterMcqs(c,s,i),shorts=chapterShorts(c,s,i),cq=chapterCq(c,s,i);
  var html='<button class="backbtn" data-act="openSubject" data-a1="'+c+'" data-a2="'+s+'">← '+subjName(s)+'</button>'+
   '<div class="crumb"><button data-act="openClass" data-a1="'+c+'">'+classLabel(c)+'</button> › <button data-act="openSubject" data-a1="'+c+'" data-a2="'+s+'">'+subjName(s)+"</button> › "+esc(title)+"</div>"+
-  '<div class="lessonhero" style="background:linear-gradient(140deg,'+col+","+col+'B8)"><div style="font-size:15px;font-weight:700;opacity:.92">'+classLabel(c)+" · "+subjName(s)+" · "+L("অধ্যায়","Chapter")+" "+num(i+1)+" · "+chapterBadge(c,s,i)+'</div><h2>'+esc(title)+"</h2><p>"+esc(chapterSummary(c,s,i))+"</p></div>";
+  '<div class="lessonhero" style="background:linear-gradient(140deg,'+col+","+col+'B8)"><div style="font-size:15px;font-weight:700;opacity:.92">'+classLabel(c)+" · "+subjName(s)+" · "+L("অধ্যায়","Chapter")+" "+num(i+1)+" · "+chapterBadge(c,s,i)+'</div><h2>'+esc(title)+"</h2><p class='readline' data-act='readLine' tabindex='0' role='button'>"+esc(chapterSummary(c,s,i))+"</p></div>"+
+  '<div class="lessonacts"><button class="actbtn'+(pgDone(c,s,i)?" done":"")+'" id="doneBtn" data-act="toggleDone" data-a1="'+c+'" data-a2="'+s+'" data-a3="'+i+'">'+(pgDone(c,s,i)?"✅ "+L("সম্পন্ন হয়েছে","Completed"):"☐ "+L("পড়া শেষ — সম্পন্ন করো","Mark as complete"))+'</button>'+
+  '<button class="actbtn'+(pgFav(c,s,i)?" faved":"")+'" id="favBtn" data-act="toggleFav" data-a1="'+c+'" data-a2="'+s+'" data-a3="'+i+'">'+(pgFav(c,s,i)?"⭐ "+L("প্রিয়তে আছে","Favourited"):"☆ "+L("প্রিয়তে রাখো","Add to favourites"))+'</button></div>'+
+  '<p class="readhint">🔊 '+L("যেকোনো লাইনে চাপ দিলেই সেই লাইনটা পড়ে শোনাবে। আবার চাপ দিলে থামবে।","Tap any line to hear it read aloud. Tap again to stop.")+'</p>';
  if(les){
   var cards=les.cards.map(function(card){
-   return '<button class="rcard" data-act="revealCard"><div class="ic">'+card[0]+'</div><h3>'+esc(card[1])+'</h3><p>'+esc(card[2])+'</p><span class="tap">'+L("চাপ দিয়ে খোলো 👆","Tap to reveal 👆")+"</span></button>"}).join("");
+   return '<button class="rcard" data-act="revealCard"><div class="ic">'+card[0]+'</div><h3>'+esc(card[1])+'</h3><p class="readline" data-act="readLine" tabindex="0" role="button">'+esc(card[2])+'</p><span class="tap">'+L("চাপ দিয়ে খোলো 👆","Tap to reveal 👆")+"</span></button>"}).join("");
   html+='<div class="progresswrap"><b>'+L("তোমার অগ্রগতি","Your progress")+'</b> — <span id="progText">'+num(0)+"/"+num(les.cards.length)+" "+L("টি কার্ড খোলা হয়েছে","cards revealed")+'</span><div class="pbar"><i id="progBar"></i></div></div>'+
    '<h3 class="serif" style="font-size:25px;margin-bottom:16px">'+L("কার্ড উল্টে শেখো","Flip the cards to learn")+'</h3><div class="cards">'+cards+"</div>";
   window._cardsTotal=les.cards.length;
  }
  html+='<div class="notebox" style="margin-bottom:26px"><h3 class="serif" style="font-size:25px;margin-bottom:10px">📝 '+L("অধ্যায়ের নোট — মূল পয়েন্ট","Chapter notes — key points")+'</h3><ul>'+
-  pts.map(function(p){return "<li>"+esc(p)+"</li>"}).join("")+"</ul>"+
-  '<p style="background:#FFF4D6;border-radius:12px;padding:12px 16px;line-height:1.75">🎯 '+esc(studyTask(c))+"</p>"+
+  pts.map(function(p){return "<li class='readline' data-act='readLine' tabindex='0' role='button'>"+esc(p)+"</li>"}).join("")+"</ul>"+
+  '<p class="readline" data-act="readLine" tabindex="0" role="button" style="background:#FFF4D6;border-radius:12px;padding:12px 16px;line-height:1.75">🎯 '+esc(studyTask(c))+"</p>"+
   '<p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px"><button class="revealbtn" data-act="printNote" data-a1="'+c+'" data-a2="'+s+'" data-a3="'+i+'">🖨️ '+L("নোট ছাপানোর জন্য সাজাও","Prepare note to print")+'</button></p></div>';
  html+='<h3 class="serif" style="font-size:25px;margin-bottom:6px">✅ '+L("MCQ অনুশীলনী","MCQ practice")+" ("+num(mcqs.length)+")</h3>"+
   '<p style="color:var(--mut);margin:0 0 16px">'+L("উত্তরে চাপ দিলেই সঙ্গে সঙ্গে ফল ও ব্যাখ্যা পাবে।","Tap an answer for instant feedback and explanation.")+"</p>";
  html+=mcqs.map(function(q,qi){
-  return '<div class="qbox"><p class="qt">'+num(qi+1)+". "+esc(q[0])+'</p><div class="opts">'+q[1].map(function(o,oi){
+  return '<div class="qbox"><p class="qt">'+num(qi+1)+'. <span class="readline" data-act="readLine" tabindex="0" role="button">'+esc(q[0])+'</span></p><div class="opts">'+q[1].map(function(o,oi){
    return '<button id="chopt-'+qi+"-"+oi+'" data-act="pickChapter" data-a1="'+qi+'" data-a2="'+oi+'">'+esc(o)+"</button>"}).join("")+
    '</div><div class="explain" id="chexpl-'+qi+'"></div></div>'}).join("");
  html+='<div id="chScore"></div>';
@@ -2183,8 +2572,8 @@ function renderLesson(c,s,i){
  if(cq){
   var marks=["১","২","৩","৪"];
   html+='<div class="notebox" style="margin-bottom:30px"><h3 class="serif" style="font-size:25px;margin-bottom:12px">✍️ '+L("সৃজনশীল প্রশ্ন (CQ)","Creative question (CQ)")+'</h3>'+
-   '<div class="stimulus">'+esc(cq[3])+"</div>"+
-   '<ol class="cqparts">'+cq[4].map(function(p,pi){return "<li><b>"+"কখগঘ"[pi]+".</b> "+esc(p)+' <span style="color:var(--mut)">('+num(marks[pi])+")</span></li>"}).join("")+"</ol>"+
+   '<div class="stimulus readline" data-act="readLine" tabindex="0" role="button">'+esc(cq[3])+"</div>"+
+   '<ol class="cqparts">'+cq[4].map(function(p,pi){return "<li class='readline' data-act='readLine' tabindex='0' role='button'><b>"+"কখগঘ"[pi]+".</b> "+esc(p)+' <span style="color:var(--mut)">('+num(marks[pi])+")</span></li>"}).join("")+"</ol>"+
    '<p style="margin-top:16px"><button class="revealbtn" data-act="toggleCqOutline">'+L("মডেল উত্তর রূপরেখা দেখো / লুকাও","Show / hide model answer outline")+'</button></p><div class="outlinebox" id="cqOutline">'+esc(cq[5])+"</div></div>";
  }
  html+='<h3 class="serif" style="font-size:25px;margin-bottom:6px">🎓 '+L("বাইরের ফ্রি রিসোর্স — এই অধ্যায়ের জন্য","Free public resources for this chapter")+"</h3>"+
@@ -2208,19 +2597,21 @@ function pickChapter(qi,oi){
  });
  var ex=document.getElementById("chexpl-"+qi);
  if(ex){ex.className="explain show";ex.innerHTML=(oi===q[2]?"✅ <b>"+L("সঠিক!","Correct!")+"</b> ":"❌ <b>"+L("সঠিক উত্তর: ","Correct answer: ")+esc(q[1][q[2]])+"</b> ")+esc(q[3]||"")}
+ playSound(oi===q[2]?"correct":"wrong");
  var done=st.answers.filter(function(a){return a>-1}).length;
  if(done===st.qs.length){
   var sc=st.answers.filter(function(a,k){return a===st.qs[k][2]}).length;
   var el=document.getElementById("chScore");
   if(el)el.innerHTML='<div class="scorebox"><div class="big">'+num(sc)+" / "+num(st.qs.length)+"</div><p>"+
    (sc===st.qs.length?L("চমৎকার! এই অধ্যায়টা তোমার দখলে।","Excellent! You have mastered this chapter."):L("ভালো চেষ্টা! ভুলগুলোর ব্যাখ্যা পড়ে আবার নোটটা দেখে নাও।","Good try! Read the explanations and revisit the notes."))+"</p></div>";
+  setTimeout(function(){playSound("complete");confettiBurst();},550);
  }
 }
 /* --- notes for every chapter --- */
 function noteHtml(c,s,i){
  var title=chaptersOf(c,s)[i],pts=topicPoints(c,s,i);
- return "<h2>"+esc(title)+"</h2><p><b>"+classLabel(c)+" · "+subjName(s)+" · "+L("অধ্যায় ","Chapter ")+num(i+1)+"</b></p><p>"+esc(chapterSummary(c,s,i))+"</p><h3 class='serif'>"+L("মূল পয়েন্ট","Key points")+"</h3><ul>"+
-  pts.map(function(p){return "<li>"+esc(p)+"</li>"}).join("")+"</ul><p>🎯 "+esc(studyTask(c))+"</p>";
+ return "<h2>"+esc(title)+"</h2><p><b>"+classLabel(c)+" · "+subjName(s)+" · "+L("অধ্যায় ","Chapter ")+num(i+1)+"</b></p><p class='readline' data-act='readLine' tabindex='0' role='button'>"+esc(chapterSummary(c,s,i))+"</p><h3 class='serif'>"+L("মূল পয়েন্ট","Key points")+"</h3><ul>"+
+  pts.map(function(p){return "<li class='readline' data-act='readLine' tabindex='0' role='button'>"+esc(p)+"</li>"}).join("")+"</ul><p class='readline' data-act='readLine' tabindex='0' role='button'>🎯 "+esc(studyTask(c))+"</p>";
 }
 function openNote(c,s,i){
  guideTab="notes";go("guide");
@@ -2274,8 +2665,8 @@ function openCqAll(idx){
  var marks=["১","২","৩","৪"];
  var h='<button class="backbtn" data-act="renderGuide">← '+L("সব সৃজনশীল সেট","All creative sets")+"</button>";
  h+='<div class="notebox"><span class="tag" style="background:#DFF3EC;color:var(--teal-d);font-weight:700;border-radius:999px;padding:3px 12px">'+classLabel(x[0])+" · "+subjName(x[1])+'</span><h3 class="serif" style="font-size:26px;margin:12px 0 4px">'+esc(chaptersOf(x[0],x[1])[x[2]])+"</h3>";
- h+='<div class="stimulus">'+esc(x[3])+"</div>";
- h+='<ol class="cqparts">'+x[4].map(function(p,i){return "<li><b>"+"কখগঘ"[i]+".</b> "+esc(p)+' <span style="color:var(--mut)">('+num(marks[i])+")</span></li>"}).join("")+"</ol>";
+ h+='<div class="stimulus readline" data-act="readLine" tabindex="0" role="button">'+esc(x[3])+"</div>";
+ h+='<ol class="cqparts">'+x[4].map(function(p,i){return "<li class='readline' data-act='readLine' tabindex='0' role='button'><b>"+"কখগঘ"[i]+".</b> "+esc(p)+' <span style="color:var(--mut)">('+num(marks[i])+")</span></li>"}).join("")+"</ol>";
  h+='<p style="margin-top:18px"><button class="revealbtn" data-act="toggleCqOutline">'+L("মডেল উত্তর রূপরেখা দেখো / লুকাও","Show / hide model answer outline")+'</button> '+
   '<button class="revealbtn" data-act="openLesson" data-a1="'+x[0]+'" data-a2="'+x[1]+'" data-a3="'+x[2]+'">'+L("অধ্যায়ের পেজ খোলো","Open chapter page")+'</button></p><div class="outlinebox" id="cqOutline">'+esc(x[5])+"</div></div>";
  document.getElementById("guideArea").innerHTML=h;try{window.scrollTo(0,0)}catch(e){}
@@ -2386,6 +2777,7 @@ function renderPalette(){
    html+='<button class="palitem'+(idx===palSel?" sel":"")+'" data-pal="'+idx+'" data-act="palGo" data-a1="'+idx+'"><span style="font-size:22px">'+it.icon+"</span><span>"+highlight(it.label,q)+"<small>"+it.sub+"</small></span></button>";
   });
  }
+ if(!q)group(L("সাম্প্রতিক খোঁজ","Recent searches"),pgGet("pg-recent",[]));
  group(L("গাইড অনুশীলনী","Guide practice"),hubs);
  group(L("বই","Books"),books);
  group(L("পূর্ণ পাঠ","Full lessons"),lessons);
@@ -2396,14 +2788,178 @@ function renderPalette(){
 }
 function palGo(idx){
  var it=palItems[idx];if(!it)return;closePalette();
+ var rec=pgGet("pg-recent",[]).filter(function(r){return r.label!==it.label;});
+ rec.unshift(it); pgSet("pg-recent",rec.slice(0,6));
  if(it.kind==="hub")openGuide(it.tab);
  else if(it.kind==="set")openSet(it.id);
  else if(it.kind==="cqall"){guideTab="cq";session=null;openCqAll(it.idx)}
  else if(it.ch<0)openSubject(it.c,it.s);
  else openLesson(it.c,it.s,it.ch);
 }
+
+/* ============ MY PROGRESS / STREAK / TODAY / FAVOURITES ============ */
+function pgTodayStr(offsetDays){
+ var d=new Date(Date.now()+(offsetDays||0)*86400000);
+ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+function updateStreak(){
+ var st=pgGet("pg-streak",{last:"",count:0}),today=pgTodayStr(0);
+ if(st.last===today)return st.count;
+ st.count=(st.last===pgTodayStr(-1))?st.count+1:1;
+ st.last=today; pgSet("pg-streak",st);
+ return st.count;
+}
+function dayIndex(){ return Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000); }
+function dailyChapter(){
+ var list=ALL_CHAPTERS.length?ALL_CHAPTERS:[{c:7,s:"science",i:3,title:""}];
+ return list[(dayIndex()*7)%list.length];
+}
+function startDailyMcq(){
+ var ch=dailyChapter(),qs=chapterMcqs(ch.c,ch.s,ch.i).slice(0,5);
+ startSession(L("আজকের ৫ MCQ চ্যালেঞ্জ","Today's 5-MCQ challenge")+" — "+ch.title,qs,"practice","mcq");
+}
+function toggleDone(c,s,i){
+ var prog=pgGet("pg-progress",{}),k=pgKey(c,s,i);
+ if(prog[k]){ delete prog[k]; playSound("click"); }
+ else{ prog[k]=1; playSound("complete"); confettiBurst(); }
+ pgSet("pg-progress",prog);
+ var b=document.getElementById("doneBtn");
+ if(b){ var on=!!prog[k]; b.className="actbtn"+(on?" done":"");
+  b.textContent=on?"✅ "+L("সম্পন্ন হয়েছে","Completed"):"☐ "+L("পড়া শেষ — সম্পন্ন করো","Mark as complete"); }
+}
+function toggleFav(c,s,i){
+ var favs=pgGet("pg-favs",[]),k=pgKey(c,s,i),at=favs.indexOf(k);
+ if(at>-1)favs.splice(at,1); else favs.unshift(k);
+ pgSet("pg-favs",favs); playSound("pop");
+ var b=document.getElementById("favBtn");
+ if(b){ var on=at<0; b.className="actbtn"+(on?" faved":"");
+  b.textContent=on?"⭐ "+L("প্রিয়তে আছে","Favourited"):"☆ "+L("প্রিয়তে রাখো","Add to favourites"); }
+}
+function renderMyArea(){
+ var el=document.getElementById("myArea"); if(!el)return;
+ var prog=pgGet("pg-progress",{}),done=Object.keys(prog).length;
+ var pct=TOTAL_CHAPTERS?Math.round(done/TOTAL_CHAPTERS*100):0;
+ var streak=pgGet("pg-streak",{count:1}).count||1;
+ var lessons=lessonList(),today=lessons[dayIndex()%lessons.length];
+ var ch=dailyChapter();
+ var favs=pgGet("pg-favs",[]).slice(0,6);
+ var favHtml=favs.length?favs.map(function(k){
+   var a=k.split("|"),c=+a[0],sb=a[1],i=+a[2];
+   return '<button class="favrow" data-act="openLesson" data-a1="'+c+'" data-a2="'+sb+'" data-a3="'+i+'"><span>⭐</span><span>'+esc(chaptersOf(c,sb)[i])+'<br><small style="color:var(--mut)">'+classLabel(c)+" · "+subjName(sb)+"</small></span></button>";
+  }).join("")
+  :'<p>'+L("এখনো প্রিয় অধ্যায় নেই। যেকোনো অধ্যায় খুলে ☆ বোতামে চাপ দিলে এখানে জমা হবে।","No favourites yet. Open any chapter and tap ☆ to save it here.")+"</p>";
+ el.innerHTML='<div class="mygrid">'+
+  '<div class="mycard"><div class="ic">🔥</div><h3>'+num(streak)+" "+L("দিনের ধারাবাহিকতা","day streak")+'</h3><p>'+L("প্রতিদিন একটু করে পড়লেই ধারাবাহিকতা বাড়বে।","Come back every day to grow your streak.")+'</p>'+
+  '<b>'+L("সব অধ্যায়ের অগ্রগতি","Overall progress")+"</b> — "+num(done)+"/"+num(TOTAL_CHAPTERS)+" ("+num(pct)+'%)<div class="pbar"><i style="width:'+pct+'%"></i></div></div>'+
+  '<div class="mycard"><div class="ic">📖</div><h3>'+L("আজকের পাঠ","Today's lesson")+"</h3><p><b>"+esc(today.title)+"</b><br>"+classLabel(today.c)+" · "+subjName(today.s)+'</p>'+
+  '<button class="cta" style="margin:0" data-act="openLesson" data-a1="'+today.c+'" data-a2="'+today.s+'" data-a3="'+today.i+'">'+L("পাঠটা খোলো","Open lesson")+" →</button></div>"+
+  '<div class="mycard"><div class="ic">🎯</div><h3>'+L("আজকের ৫ MCQ চ্যালেঞ্জ","Today's 5-MCQ challenge")+"</h3><p>"+esc(ch.title)+"<br>"+classLabel(ch.c)+" · "+subjName(ch.s)+'</p>'+
+  '<button class="cta" style="margin:0" data-act="startDailyMcq">'+L("চ্যালেঞ্জ শুরু করো","Start challenge")+" →</button></div>"+
+  '<div class="mycard"><div class="ic">⭐</div><h3>'+L("আমার প্রিয় অধ্যায়","My favourite chapters")+"</h3>"+favHtml+"</div>"+
+  '<div class="mycard"><div class="ic">🎮</div><h3>'+L("খেলাঘর","Fun zone")+"</h3><p>"+L("নামতা ড্রিল, ইংরেজি শব্দভাণ্ডার, বর্ণমালা আর সাপ্তাহিক রুটিন।","Times-table drill, English vocabulary, alphabet and a weekly routine.")+'</p>'+
+  '<button class="cta" style="margin:0" data-act="go" data-a1="fun">'+L("খেলাঘরে যাও","Open fun zone")+" →</button></div>"+
+  "</div>";
+}
+/* ============ PREFS: dark mode + font size ============ */
+function applyDarkBtn(){
+ var b=document.getElementById("darkBtn");
+ if(b)b.textContent=document.documentElement.classList.contains("dark")?"☀️":"🌙";
+}
+function toggleDark(){
+ var on=document.documentElement.classList.toggle("dark");
+ try{ window.localStorage.setItem("pg-dark",on?"1":"0"); }catch(e){}
+ applyDarkBtn();
+}
+function setZoom(delta){
+ var z=parseFloat(document.documentElement.style.zoom)||1;
+ z=Math.min(1.3,Math.max(0.9,Math.round((z+delta)*10)/10));
+ document.documentElement.style.zoom=z;
+ try{ window.localStorage.setItem("pg-zoom",String(z)); }catch(e){}
+}
+function fontUp(){ setZoom(0.1); }
+function fontDown(){ setZoom(-0.1); }
+/* ============ FUN ZONE ============ */
+var VOCAB=[["Apple","আপেল","🍎"],["Banana","কলা","🍌"],["Mango","আম","🥭"],["Cat","বিড়াল","🐱"],["Dog","কুকুর","🐶"],["Bird","পাখি","🐦"],["Fish","মাছ","🐟"],["Book","বই","📖"],["School","বিদ্যালয়","🏫"],["Teacher","শিক্ষক","👩‍🏫"],["Friend","বন্ধু","🧑‍🤝‍🧑"],["Water","পানি","💧"],["Sun","সূর্য","☀️"],["Moon","চাঁদ","🌙"],["Star","তারা","⭐"],["Tree","গাছ","🌳"],["Flower","ফুল","🌸"],["River","নদী","🌊"],["Rain","বৃষ্টি","🌧️"],["House","বাড়ি","🏠"],["Mother","মা","🤱"],["Father","বাবা","👨"],["Sister","বোন","👧"],["Brother","ভাই","👦"],["Happy","খুশি","😊"],["Brave","সাহসী","🦁"],["Kind","দয়ালু","💛"],["Fast","দ্রুত","⚡"],["Slow","ধীর","🐢"],["Big","বড়","🐘"],["Small","ছোট","🐜"],["Red","লাল","🔴"],["Green","সবুজ","🟢"],["Blue","নীল","🔵"],["Morning","সকাল","🌅"],["Night","রাত","🌃"],["Eat","খাওয়া","🍚"],["Drink","পান করা","🥛"],["Read","পড়া","📚"],["Write","লেখা","✏️"],["Play","খেলা","⚽"],["Sing","গান গাওয়া","🎵"],["Run","দৌড়ানো","🏃"],["Swim","সাঁতার কাটা","🏊"],["Village","গ্রাম","🏡"],["City","শহর","🏙️"],["Country","দেশ","🇧🇩"],["Freedom","স্বাধীনতা","🕊️"]];
+var drill={mode:"namta",score:0,total:0,streak:0,lock:false,q:null};
+function drillQuestion(){
+ var a,b,op,ans;
+ if(drill.mode==="jog"){a=7+Math.floor(Math.random()*90);b=6+Math.floor(Math.random()*80);op="+";ans=a+b;}
+ else if(drill.mode==="biyog"){a=25+Math.floor(Math.random()*90);b=6+Math.floor(Math.random()*(a-10));op="−";ans=a-b;}
+ else if(drill.mode==="gun"){a=3+Math.floor(Math.random()*10);b=3+Math.floor(Math.random()*7);op="×";ans=a*b;}
+ else{a=2+Math.floor(Math.random()*8);b=2+Math.floor(Math.random()*9);op="×";ans=a*b;}
+ var opts=[ans];
+ while(opts.length<4){
+  var d=ans+[1,-1,2,-2,10,-10,a,-a][Math.floor(Math.random()*8)];
+  if(d>=0&&opts.indexOf(d)<0)opts.push(d);
+ }
+ opts.sort(function(){return Math.random()-0.5;});
+ drill.q={a:a,b:b,op:op,ans:ans,opts:opts};
+}
+function renderDrill(feedback){
+ var el=document.getElementById("drillArea"); if(!el)return;
+ if(!drill.q)drillQuestion();
+ var modes=[["namta","নামতা"],["jog","যোগ +"],["biyog","বিয়োগ −"],["gun","গুণ ×"]];
+ var chips=modes.map(function(m){
+  return '<button class="chipbtn'+(drill.mode===m[0]?" on":"")+'" data-act="drillMode" data-a1="'+m[0]+'">'+m[1]+"</button>";
+ }).join("");
+ var q=drill.q;
+ el.innerHTML='<div class="tabs" style="margin:14px 0 6px">'+chips+"</div>"+
+  '<p id="drillScore" style="font-weight:700;margin:6px 0 0">'+L("স্কোর","Score")+": "+num(drill.score)+"/"+num(drill.total)+" · 🔥 "+num(drill.streak)+" "+L("টানা সঠিক","in a row")+"</p>"+
+  '<div class="drillq">'+num(q.a)+" "+q.op+" "+num(q.b)+" = ?</div>"+
+  '<div class="drillopts">'+q.opts.map(function(o,i){
+    return '<button id="drillOpt'+i+'" data-act="drillAnswer" data-a1="'+i+'">'+num(o)+"</button>";
+   }).join("")+"</div>"+
+  '<p id="drillFb" style="text-align:center;font-weight:700;font-size:18px;min-height:28px;margin:16px 0 0">'+(feedback||"")+"</p>";
+}
+function drillMode(mode){ drill.mode=mode; drill.q=null; drill.lock=false; renderDrill(); }
+function drillAnswer(i){
+ if(drill.lock||!drill.q)return;
+ drill.lock=true; drill.total++;
+ var q=drill.q,ok=q.opts[i]===q.ans;
+ var btn=document.getElementById("drillOpt"+i);
+ if(btn)btn.className=ok?"right":"wrong";
+ q.opts.forEach(function(o,k){ if(o===q.ans){var b2=document.getElementById("drillOpt"+k);if(b2)b2.className="right";} });
+ if(ok){ drill.score++; drill.streak++; playSound("correct");
+  if(drill.streak>0&&drill.streak%10===0){ playSound("complete"); confettiBurst(); } }
+ else{ drill.streak=0; playSound("wrong"); }
+ var sc=document.getElementById("drillScore");
+ if(sc)sc.textContent=L("স্কোর","Score")+": "+num(drill.score)+"/"+num(drill.total)+" · 🔥 "+num(drill.streak)+" "+L("টানা সঠিক","in a row");
+ var fb=document.getElementById("drillFb");
+ if(fb)fb.textContent=ok?L("✅ ঠিক! খুব ভালো।","✅ Correct! Well done.")
+  :L("❌ সঠিক উত্তর ","❌ The answer is ")+num(q.ans);
+ setTimeout(function(){ drill.q=null; drill.lock=false; renderDrill(); },950);
+}
+function renderFun(){
+ renderDrill();
+ var vg=document.getElementById("vocabGrid");
+ if(vg)vg.innerHTML=VOCAB.map(function(w){
+  return '<button class="vocab readline" data-act="readLine" data-lang="en" data-say="'+w[0]+'"><div class="em">'+w[2]+'</div><div class="w">'+w[0]+'</div><div class="m">'+w[1]+"</div></button>";
+ }).join("");
+ var ba=document.getElementById("bornomalaArea");
+ if(ba){
+  var vowels="অ আ ই ঈ উ ঊ ঋ এ ঐ ও ঔ".split(" ");
+  var cons="ক খ গ ঘ ঙ চ ছ জ ঝ ঞ ট ঠ ড ঢ ণ ত থ দ ধ ন প ফ ব ভ ম য র ল শ ষ স হ ড় ঢ় য় ৎ ং ঃ ঁ".split(" ");
+  var abc=[["A","Apple"],["B","Ball"],["C","Cat"],["D","Dog"],["E","Egg"],["F","Fish"],["G","Goat"],["H","Hen"],["I","Ice"],["J","Jug"],["K","Kite"],["L","Lion"],["M","Mango"],["N","Nest"],["O","Orange"],["P","Pen"],["Q","Queen"],["R","Rain"],["S","Sun"],["T","Tree"],["U","Umbrella"],["V","Van"],["W","Water"],["X","Box"],["Y","Yellow"],["Z","Zebra"]];
+  ba.innerHTML='<p style="font-weight:700;margin:10px 0 0">স্বরবর্ণ ('+num(vowels.length)+")</p>"+
+   '<div class="lettergrid">'+vowels.map(function(x){return '<button class="letterbtn readline" data-act="readLine">'+x+"</button>";}).join("")+"</div>"+
+   '<p style="font-weight:700;margin:18px 0 0">ব্যঞ্জনবর্ণ ('+num(cons.length)+")</p>"+
+   '<div class="lettergrid">'+cons.map(function(x){return '<button class="letterbtn readline" data-act="readLine">'+x+"</button>";}).join("")+"</div>"+
+   '<p style="font-weight:700;margin:18px 0 0">English A–Z</p>'+
+   '<div class="lettergrid">'+abc.map(function(x){return '<button class="letterbtn readline" data-act="readLine" data-lang="en" data-say="'+x[0]+". "+x[1]+'">'+x[0]+"<small>"+x[1]+"</small></button>";}).join("")+"</div>";
+ }
+ var ra=document.getElementById("routineArea");
+ if(ra){
+  var days=["শনিবার","রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার"];
+  var slots=[["বাংলা","গণিত","ইংরেজি"],["গণিত","বিজ্ঞান","বাংলা"],["ইংরেজি","বাংলাদেশ ও বিশ্বপরিচয়","গণিত"],["বিজ্ঞান","বাংলা","ধর্ম ও নৈতিক শিক্ষা"],["গণিত","ইংরেজি","বিজ্ঞান"],["সাপ্তাহিক রিভিশন","MCQ অনুশীলনী","গল্পের বই"]];
+  ra.innerHTML='<table class="routine"><tr><th>দিন</th><th>সকাল</th><th>বিকেল</th><th>রাত</th></tr>'+
+   days.map(function(d,i){return "<tr><td><b>"+d+"</b></td><td>"+slots[i][0]+"</td><td>"+slots[i][1]+"</td><td>"+slots[i][2]+"</td></tr>";}).join("")+
+   '</table><p style="color:var(--mut);margin:12px 0 0">'+L("প্রতিদিন অল্প অল্প করে, নিয়মিত পড়াই সবচেয়ে কাজের। নিজের স্কুলের সময় অনুযায়ী বদলে নাও।","A little every day beats a lot once in a while. Adjust it to your school hours.")+"</p>";
+ }
+}
+
 /* init: refresh everything with full-coverage data */
 renderHomeGuide();renderCounts();renderGuide();renderResources();renderShelf();
+updateStreak();renderMyArea();applyDarkBtn();
 if(curClass)renderClass(curClass);
 if(curSubject)renderSubject(curClass,curSubject);
 if(curLesson)renderLesson(curLesson[0],curLesson[1],curLesson[2]);
